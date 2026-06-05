@@ -8,9 +8,9 @@ Legend: status = `open` | `claimed:<agent>` | `in-review` | `done`
 
 | ID | Task | Status | blockedBy | Notes |
 |---|---|---|---|---|
-| P1-01 | Wire `oxc_semantic::SemanticBuilder` into `pipeline.rs` and pass `Semantic` into transforms via context | open | — | Needed before identifier renaming. |
-| P1-02 | Add `tests/parity.rs` integration harness (loads fixtures, runs both sides, diffs) | open | — | See `docs/ARCHITECTURE.md#parity-verification`. |
-| P1-03 | Wire source-map plumbing through codegen (stubbed output for now) | open | P1-01 | Real impl in Phase 2 source-map task. |
+| P1-01 | Wire `oxc_semantic::SemanticBuilder` via `crate::semantic::build` helper | done | — | Transforms call helper directly; trait stays simple. |
+| P1-02 | Add `tests/parity.rs` integration harness (loads fixtures, runs both sides, diffs) | done | — | Scaffold landed; `#[ignore]`'d full sweep activates as transforms come online. |
+| P1-03 | Wire source-map plumbing through codegen (stubbed output for now) | open | — | Real impl in Phase 2 task T-19. |
 
 ## Phase 2 — Transforms (parallel; one agent per row)
 
