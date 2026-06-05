@@ -1,0 +1,24 @@
+[package]
+name = "obfuscator-cli"
+description = "CLI for rust-javascript-obfuscator. Drop-in replacement for upstream's CLI flags."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "obfuscator-cli"
+path = "src/main.rs"
+
+[dependencies]
+obfuscator-core = { workspace = true }
+clap            = { workspace = true }
+anyhow          = { workspace = true }
+serde_json      = { workspace = true }
+glob            = { workspace = true }
+walkdir         = { workspace = true }
+
+[lints.rust]
+unsafe_code = "forbid"

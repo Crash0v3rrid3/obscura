@@ -1,0 +1,13 @@
+{
+  "name": "rust-javascript-obfuscator-parity-harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Runs upstream javascript-obfuscator and emits golden outputs for parity diffing.",
+  "type": "module",
+  "scripts": {
+    "generate": "node generate.js"
+  },
+  "dependencies": {
+    "javascript-obfuscator": "4.1.1"
+  }
+}

@@ -1,0 +1,18 @@
+* text=auto eol=lf
+
+*.rs        text diff=rust
+*.toml      text
+*.md        text
+*.js        text
+*.json      text
+*.yml       text
+*.yaml      text
+
+*.wasm      binary
+*.node      binary
+*.png       binary
+*.jpg       binary
+*.ico       binary
+
+# Goldens: tracked but treated as generated
+fixtures/golden/** linguist-generated=true

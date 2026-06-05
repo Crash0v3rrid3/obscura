@@ -1,0 +1,4 @@
+avoid-breaking-exported-api = false
+disallowed-methods = [
+    { path = "std::process::exit", reason = "use Result + propagate; CLI handles exit at the edge" },
+]

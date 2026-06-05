@@ -1,0 +1,65 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/obfuscator-core",
+    "crates/obfuscator-cli",
+    "crates/obfuscator-napi",
+    "crates/obfuscator-wasm",
+]
+default-members = ["crates/obfuscator-core", "crates/obfuscator-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.96"
+license = "MIT"
+repository = "https://github.com/jain240298/rust-javascript-obfuscator"
+authors = ["rust-javascript-obfuscator contributors"]
+
+[workspace.dependencies]
+# Core: oxc JavaScript toolchain (parser + AST + semantic + codegen).
+oxc_allocator    = "0.134"
+oxc_ast          = "0.134"
+oxc_ast_visit    = "0.134"
+oxc_codegen      = "0.134"
+oxc_diagnostics  = "0.134"
+oxc_parser       = "0.134"
+oxc_semantic     = "0.134"
+oxc_span         = "0.134"
+oxc_sourcemap    = "7"
+
+# Internal
+obfuscator-core  = { path = "crates/obfuscator-core" }
+
+# Common
+serde            = { version = "1", features = ["derive"] }
+serde_json       = "1"
+thiserror        = "2"
+rand             = { version = "0.8", default-features = false, features = ["std_rng"] }
+rand_chacha      = "0.3"
+rand_seeder      = "0.3"
+base64           = "0.22"
+rc4              = "0.1"
+clap             = { version = "4", features = ["derive", "env"] }
+anyhow           = "1"
+indexmap         = "2"
+rustc-hash       = "2"
+rayon            = "1.10"
+similar          = "2"
+glob             = "0.3"
+walkdir          = "2"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
+
+[profile.bench]
+inherits = "release"
+debug = true
+strip = "none"
+
+[profile.dev]
+opt-level = 1

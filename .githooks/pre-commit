@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Pre-commit hook: fmt, clippy, fast tests.
+# Install: git config core.hooksPath .githooks
+set -euo pipefail
+
+echo "[pre-commit] cargo fmt --check"
+cargo fmt --all --check
+
+echo "[pre-commit] cargo clippy"
+cargo clippy --workspace --all-targets -- -D warnings
+
+echo "[pre-commit] cargo test (lib)"
+cargo test --workspace --lib --quiet
+
+echo "[pre-commit] OK"

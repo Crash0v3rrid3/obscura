@@ -1,0 +1,7 @@
+edition = "2021"
+max_width = 100
+use_small_heuristics = "Max"
+reorder_imports = true
+newline_style = "Unix"
+# imports_granularity and group_imports require nightly; enable in CI on a nightly toolchain
+# when we add a separate `cargo +nightly fmt --check` job.
