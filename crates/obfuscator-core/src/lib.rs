@@ -9,6 +9,7 @@ pub mod context;
 pub mod error;
 pub mod options;
 pub mod pipeline;
+pub mod semantic;
 pub mod transforms;
 
 pub use crate::error::{ObfuscationError, Result};
