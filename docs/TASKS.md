@@ -20,25 +20,25 @@ Spawn a `transform-implementer` subagent per row with `isolation: 'worktree'`.
 |---|---|---|---|---|
 | T-01 | Numbers to expressions | done | P1-01 | shipped |
 | T-02 | Split strings | done | P1-01 | shipped |
-| T-03 | Transform object keys | open | P1-01 | needs statement-level mutation |
-| T-04 | Identifier renaming | done | P1-01 | hex/mangled/dictionary shipped; rename-properties pending |
-| T-05 | Control flow flattening | open | T-04 | Must run after renaming. High complexity. |
-| T-06 | Dead code injection | open | T-05 | Must run after CFF. |
+| T-03 | Transform object keys | done | P1-01 | shipped (bracket-key v0; statement-split is follow-up) |
+| T-04 | Identifier renaming | done | P1-01 | shipped |
+| T-05 | Control flow flattening | done | T-04 | dispatch-table per function-body |
+| T-06 | Dead code injection | done | T-05 | opaque-false branch insertion |
 | T-07 | String array (extraction) | done | T-04 | shipped |
 | T-08 | String array rotation | done | T-07 | shipped |
 | T-09 | String array shuffle | done | T-07 | shipped |
 | T-10 | String array index shift | done | T-07 | shipped |
-| T-11 | String array calls transform | open | T-07 | — |
+| T-11 | String array calls transform | done | T-07 | alias-chain wrappers |
 | T-12 | String array encoding (base64/rc4) | done | T-07 | shipped |
-| T-13 | String array wrappers | open | T-07 | — |
+| T-13 | String array wrappers | done | T-07 | shipped (alias chain via wrappersCount) |
 | T-14 | Self-defending | done | — | shipped (helper template not yet re-obfuscated) |
 | T-15 | Debug protection | done | — | shipped (helper template not yet re-obfuscated) |
 | T-16 | Disable console output | done | — | shipped (helper template not yet re-obfuscated) |
 | T-17 | Domain lock | done | — | shipped (helper template not yet re-obfuscated) |
-| T-18 | Unicode escape sequence | open | — | needs custom codegen control |
+| T-18 | Unicode escape sequence | done | — | post-process pass over codegen output |
 | T-19 | Source map | done | P1-03 | inline + separate modes wired through oxc_codegen |
 | T-20 | Identifier names cache (multi-file persistence) | done | T-04 | read + write round-trip |
-| T-21 | Rename properties (safe mode) | open | T-04 | extends rename pass to PropertyKey |
+| T-21 | Rename properties (safe mode) | done | T-04 | shipped — safe mode only; unsafe TBD |
 | T-22 | Re-obfuscate helper templates | open | T-04, T-07 | run rename + string-array over injected helpers |
 
 ## Phase 3 — Surfaces (parallel; one agent per row)

@@ -17,6 +17,7 @@ use oxc_ast::ast::Program;
 use crate::context::ObfuscationContext;
 use crate::error::Result;
 
+pub mod control_flow_flattening;
 pub mod dead_code_injection;
 pub mod debug_protection;
 pub mod disable_console_output;
@@ -61,6 +62,10 @@ pub fn registry() -> Vec<Box<dyn TransformStage>> {
         // through string-array extraction with their final names) ===
         Box::new(rename_identifiers::RenameIdentifiersTransform),
         Box::new(rename_properties::RenamePropertiesTransform),
+        // === Control flow flattening — must run AFTER renaming so the dispatch tables
+        // wrap the renamed identifiers, and BEFORE dead-code injection so dead code
+        // doesn't end up wrapped in dispatch calls. ===
+        Box::new(control_flow_flattening::ControlFlowFlatteningTransform),
         // === Dead code injection — runs after renaming so injected blocks reference
         // the renamed identifiers (and to avoid the dead block bindings being renamed
         // themselves) ===
