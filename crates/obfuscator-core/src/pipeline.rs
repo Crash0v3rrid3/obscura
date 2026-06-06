@@ -37,7 +37,7 @@ pub fn obfuscate(source: &str, options: ObfuscatorOptions) -> Result<Obfuscation
     // inputs; cap at 64 MiB to bound pathological pre-allocation.
     const ARENA_MIN: usize = 64 * 1024;
     const ARENA_MAX: usize = 64 * 1024 * 1024;
-    let arena_capacity = source.len().saturating_mul(8).max(ARENA_MIN).min(ARENA_MAX);
+    let arena_capacity = source.len().saturating_mul(8).clamp(ARENA_MIN, ARENA_MAX);
     let allocator = Allocator::with_capacity(arena_capacity);
     let source_type = SourceType::default(); // ESM, JS — matches upstream Acorn default
     let parse_result = Parser::new(&allocator, source, source_type).parse();
