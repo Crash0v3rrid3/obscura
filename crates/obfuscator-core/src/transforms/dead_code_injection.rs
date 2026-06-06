@@ -9,17 +9,21 @@
 //!
 //! v1 ships a basic pattern: for each `BlockStatement` body with at least two statements,
 //! with probability `deadCodeInjectionThreshold`, prepend
-//!   `if ('<a>' === '<b>') { <random no-op statement> }`
+//!   `if ('<a>' === '<b>') { var _0xN = 0; }`
 //! where `<a>` and `<b>` are distinct random hex strings — semantically `false` but
 //! statically opaque without string-equality propagation.
 //!
 //! Options consumed: `deadCodeInjection`, `deadCodeInjectionThreshold`.
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::{BlockStatement, FunctionBody, Program};
+use oxc_allocator::{Allocator, Vec as ArenaVec};
+use oxc_ast::ast::{
+    BlockStatement, FunctionBody, NumberBase, Program, Statement, VariableDeclarationKind,
+    VariableDeclarator,
+};
+use oxc_ast::{AstBuilder, NONE};
 use oxc_ast_visit::{walk_mut, VisitMut};
-use oxc_parser::Parser;
-use oxc_span::SourceType;
+use oxc_span::SPAN;
+use oxc_syntax::operator::BinaryOperator;
 use rand::Rng;
 
 use crate::context::ObfuscationContext;
@@ -76,16 +80,52 @@ impl<'a> Injector<'a, '_> {
             }
         };
         let placeholder = self.ctx.rng.gen_range(0x10_0000u64..0xff_ffff);
-        let src = format!("if('{a:x}'==='{b:x}'){{var _0x{placeholder:x}=0x0;}}");
-        let bumped: &'a str = self.allocator.alloc_str(&src);
-        let parsed = Parser::new(self.allocator, bumped, SourceType::default()).parse();
-        if !parsed.errors.is_empty() {
-            return;
-        }
-        if let Some(stmt) = parsed.program.body.into_iter().next() {
-            statements.insert(0, stmt);
-        }
+
+        // Build `if ('a' === 'b') { var _0x<placeholder> = 0x0; }` directly via AstBuilder.
+        // Avoids re-entering the parser on every dead-code injection site (was the dominant
+        // cost in the heavy preset for this transform).
+        let stmt = build_dead_if(self.allocator, a, b, placeholder);
+        statements.insert(0, stmt);
     }
+}
+
+fn build_dead_if<'a>(allocator: &'a Allocator, a: u64, b: u64, placeholder: u64) -> Statement<'a> {
+    let builder = AstBuilder::new(allocator);
+
+    // Test: 'a' === 'b'
+    let a_hex = format!("{a:x}");
+    let b_hex = format!("{b:x}");
+    let a_str = builder.str(&a_hex);
+    let b_str = builder.str(&b_hex);
+    let lit_a = builder.expression_string_literal(SPAN, a_str, None);
+    let lit_b = builder.expression_string_literal(SPAN, b_str, None);
+    let test = builder.expression_binary(SPAN, lit_a, BinaryOperator::StrictEquality, lit_b);
+
+    // Consequent body: var _0x<placeholder> = 0x0;
+    let var_name = format!("_0x{placeholder:x}");
+    let bp = builder.binding_pattern_binding_identifier(SPAN, builder.ident(&var_name));
+    let init_raw = builder.str("0x0");
+    let init = builder.expression_numeric_literal(SPAN, 0.0, Some(init_raw), NumberBase::Hex);
+    let declarator: VariableDeclarator<'a> = builder.variable_declarator(
+        SPAN,
+        VariableDeclarationKind::Var,
+        bp,
+        NONE,
+        Some(init),
+        false,
+    );
+    let mut declarators: ArenaVec<'a, VariableDeclarator<'a>> = ArenaVec::new_in(allocator);
+    declarators.push(declarator);
+    let var_decl =
+        builder.declaration_variable(SPAN, VariableDeclarationKind::Var, declarators, false);
+    let var_stmt = Statement::from(var_decl);
+
+    let mut body: ArenaVec<'a, Statement<'a>> = ArenaVec::new_in(allocator);
+    body.push(var_stmt);
+    let block = builder.block_statement(SPAN, body);
+    let consequent = Statement::BlockStatement(oxc_allocator::Box::new_in(block, allocator));
+
+    builder.statement_if(SPAN, test, consequent, None)
 }
 
 impl<'a> VisitMut<'a> for Injector<'a, '_> {
