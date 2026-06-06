@@ -12,8 +12,8 @@
 //!
 //! ```javascript
 //! function add(a, b) {
-//!     const _0xT = {
-//!         _0xK1: function (x, y) { return x + y; },
+//!     var _0xT = {
+//!         _0xK1: function (a, b) { return a + b; },
 //!     };
 //!     return _0xT._0xK1(a, b);
 //! }
@@ -24,11 +24,14 @@
 //! Options consumed: `controlFlowFlattening`, `controlFlowFlatteningThreshold`.
 
 use oxc_allocator::{Allocator, Vec as ArenaVec};
-use oxc_ast::ast::{Argument, ArrowFunctionExpression, Expression, FunctionBody, Program};
-use oxc_ast::AstBuilder;
+use oxc_ast::ast::{
+    Argument, ArrowFunctionExpression, Expression, FormalParameterKind, FunctionBody, FunctionType,
+    ObjectPropertyKind, Program, PropertyKind, Statement, VariableDeclarationKind,
+    VariableDeclarator,
+};
+use oxc_ast::{AstBuilder, NONE};
 use oxc_ast_visit::{walk_mut, VisitMut};
-use oxc_parser::Parser;
-use oxc_span::{SourceType, SPAN};
+use oxc_span::SPAN;
 use oxc_syntax::operator::BinaryOperator;
 use rand::Rng;
 use rustc_hash::FxHashMap;
@@ -103,26 +106,20 @@ impl<'a> VisitMut<'a> for Outer<'a, '_> {
         }
 
         // Pass B: build the dispatch table identifier name and inject the declaration as
-        // the first statement in the body. Built via raw JS + parse for ergonomic AST
-        // construction (the dispatch table never references anything from user scope).
+        // the first statement in the body. Built directly via AstBuilder — the dispatch
+        // table never references anything from user scope, so re-parsing a synthesized
+        // source string (the previous approach) was pure overhead on the hot path.
         let table_n = self.ctx.rng.gen_range(0x10_0000u32..0xff_ffff);
         let table_name = format!("_0x{table_n:x}");
-        let table_src = build_dispatch_source(&table_name, &ops);
-        let bumped: &'a str = self.allocator.alloc_str(&table_src);
-        let parsed = Parser::new(self.allocator, bumped, SourceType::default()).parse();
-        if !parsed.errors.is_empty() {
-            return;
-        }
-        let Some(decl_stmt) = parsed.program.body.into_iter().next() else {
-            return;
-        };
+        let table_in_arena: &'a str = self.allocator.alloc_str(&table_name);
+        let builder = AstBuilder::new(self.allocator);
+        let decl_stmt = build_dispatch_statement(builder, self.allocator, table_in_arena, &ops);
 
         // Pass C: rewrite each BinaryExpression to `table.<key>(left, right)`.
-        let table_in_arena: &'a str = self.allocator.alloc_str(&table_name);
         {
             let mut r = OpRewriter {
                 allocator: self.allocator,
-                builder: AstBuilder::new(self.allocator),
+                builder,
                 table: table_in_arena,
                 keys: &ops,
             };
@@ -224,20 +221,97 @@ fn supported(op: BinaryOperator) -> bool {
     )
 }
 
-fn build_dispatch_source(table_name: &str, ops: &FxHashMap<BinaryOperator, String>) -> String {
-    use std::fmt::Write as _;
-    // Stable iteration order: sort by operator name for deterministic output.
+/// Build the dispatch table as a `var <table_name> = { <key>: function(a,b){return a OP b;}, ... };`
+/// statement directly via `AstBuilder`, avoiding the source-string + parse round-trip that
+/// dominated CFF cost in the heavy preset.
+fn build_dispatch_statement<'a>(
+    b: AstBuilder<'a>,
+    allocator: &'a Allocator,
+    table_name: &'a str,
+    ops: &FxHashMap<BinaryOperator, String>,
+) -> Statement<'a> {
+    // Stable iteration order: sort by operator's textual form, matching the previous
+    // source-string emitter. Keeps output deterministic across HashMap iteration orders.
     let mut entries: Vec<(&BinaryOperator, &String)> = ops.iter().collect();
     entries.sort_by_key(|(op, _)| operator_text(**op));
-    let mut s = format!("var {table_name} = {{");
-    for (i, (op, key)) in entries.iter().enumerate() {
-        if i > 0 {
-            s.push(',');
-        }
-        let _ = write!(s, "{key}: function(a, b){{ return a {} b; }}", operator_text(**op));
+
+    let mut properties: ArenaVec<'a, ObjectPropertyKind<'a>> = ArenaVec::new_in(allocator);
+    for (op, key) in entries {
+        let key_str_in_arena: &'a str = allocator.alloc_str(key);
+        let property_key = b.property_key_static_identifier(SPAN, b.ident(key_str_in_arena));
+        let func = build_op_fn(b, allocator, *op);
+        let prop = b.object_property_kind_object_property(
+            SPAN,
+            PropertyKind::Init,
+            property_key,
+            func,
+            false,
+            false,
+            false,
+        );
+        properties.push(prop);
     }
-    s.push_str("};");
-    s
+    let object = b.expression_object(SPAN, properties);
+
+    let id = b.binding_pattern_binding_identifier(SPAN, b.ident(table_name));
+
+    let declarator: VariableDeclarator<'a> =
+        b.variable_declarator(SPAN, VariableDeclarationKind::Var, id, NONE, Some(object), false);
+    let mut declarators: ArenaVec<'a, VariableDeclarator<'a>> = ArenaVec::new_in(allocator);
+    declarators.push(declarator);
+
+    let decl = b.declaration_variable(SPAN, VariableDeclarationKind::Var, declarators, false);
+    Statement::from(decl)
+}
+
+/// Build `function(a, b) { return a OP b; }` as an Expression.
+fn build_op_fn<'a>(
+    b: AstBuilder<'a>,
+    allocator: &'a Allocator,
+    op: BinaryOperator,
+) -> Expression<'a> {
+    // Param patterns: a, b
+    let make_param = |name: &str| {
+        let pattern = b.binding_pattern_binding_identifier(SPAN, b.ident(name));
+        b.formal_parameter(
+            SPAN,
+            ArenaVec::new_in(allocator),
+            pattern,
+            NONE,
+            NONE,
+            false,
+            None,
+            false,
+            false,
+        )
+    };
+    let mut items = ArenaVec::new_in(allocator);
+    items.push(make_param("a"));
+    items.push(make_param("b"));
+    let params = b.formal_parameters(SPAN, FormalParameterKind::FormalParameter, items, NONE);
+
+    // Body: return a OP b;
+    let left = b.expression_identifier(SPAN, b.ident("a"));
+    let right = b.expression_identifier(SPAN, b.ident("b"));
+    let bin = b.expression_binary(SPAN, left, op, right);
+    let ret = b.statement_return(SPAN, Some(bin));
+    let mut stmts = ArenaVec::new_in(allocator);
+    stmts.push(ret);
+    let body = b.function_body(SPAN, ArenaVec::new_in(allocator), stmts);
+
+    b.expression_function(
+        SPAN,
+        FunctionType::FunctionExpression,
+        None,
+        false,
+        false,
+        false,
+        NONE,
+        NONE,
+        params,
+        NONE,
+        Some(body),
+    )
 }
 
 #[allow(clippy::match_same_arms)]
