@@ -22,6 +22,7 @@ pub mod disable_console_output;
 pub mod domain_lock;
 pub mod numbers_to_expressions;
 pub mod rename_identifiers;
+pub mod rename_properties;
 pub mod self_defending;
 pub mod split_strings;
 pub mod string_array;
@@ -56,6 +57,7 @@ pub fn registry() -> Vec<Box<dyn TransformStage>> {
         // === Renaming (must run before string-array so the renamed identifiers go
         // through string-array extraction with their final names) ===
         Box::new(rename_identifiers::RenameIdentifiersTransform),
+        Box::new(rename_properties::RenamePropertiesTransform),
         // === String array (extracts string literals into a top-level table) ===
         Box::new(string_array::StringArrayTransform),
         // === Helper injection (runs last; insertion order matters — last-inserted ends

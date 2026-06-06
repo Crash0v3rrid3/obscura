@@ -32,8 +32,9 @@ upstream. The behavior is identical today.
 
 ² Identifier renaming covers hex / mangled / mangled-shuffled / dictionary
 generators, `renameGlobals`, exact-match `reservedNames`, `identifiersPrefix`,
-and writes the `identifierNamesCache`. Property renaming (`renameProperties`,
-`renamePropertiesMode`) and `ignoreImports` are scoped for a follow-up.
+and writes the `identifierNamesCache`. Property renaming (safe mode) ships in
+`transforms/rename_properties.rs`. `renamePropertiesMode=unsafe` and
+`ignoreImports` are scoped for a follow-up.
 
 ³ String-array v1 ships extraction + dedup + a wrapper function. Rotation,
 shuffle, encoding (base64/rc4), wrappers-count, calls-transform, and
