@@ -74,27 +74,21 @@ impl TransformStage for StringArrayTransform {
         // via ctx.rng). The shuffle reorders the stored array; rotation is compensated for
         // by the wrapper at runtime via `array[(i + rotation) mod N]`.
         let mut entries = collector.ordered.clone();
-        let mut new_pos: FxHashMap<u32, u32> = (0..entries.len() as u32).map(|i| (i, i)).collect();
+        // Maintain `pos_to_orig` (storage position → original index) alongside the
+        // forward map `new_pos` (original index → storage position) so each Fisher-Yates
+        // swap is two map writes plus a vec swap — O(1) instead of an O(N) map scan.
+        let n_entries = entries.len() as u32;
+        let mut pos_to_orig: Vec<u32> = (0..n_entries).collect();
+        let mut new_pos: FxHashMap<u32, u32> = (0..n_entries).map(|i| (i, i)).collect();
         if ctx.options.string_array_shuffle && entries.len() > 1 {
             for i in (1..entries.len()).rev() {
                 let j = ctx.rng.gen_range(0..=i);
                 entries.swap(i, j);
-                // Update the new_pos map: whichever orig indices map to i and j get swapped.
-                let mut at_i: Option<u32> = None;
-                let mut at_j: Option<u32> = None;
-                for (orig, pos) in &new_pos {
-                    if *pos == i as u32 {
-                        at_i = Some(*orig);
-                    } else if *pos == j as u32 {
-                        at_j = Some(*orig);
-                    }
-                }
-                if let Some(o) = at_i {
-                    new_pos.insert(o, j as u32);
-                }
-                if let Some(o) = at_j {
-                    new_pos.insert(o, i as u32);
-                }
+                let orig_i = pos_to_orig[i];
+                let orig_j = pos_to_orig[j];
+                pos_to_orig.swap(i, j);
+                new_pos.insert(orig_i, j as u32);
+                new_pos.insert(orig_j, i as u32);
             }
         }
         let n = entries.len() as i32;
