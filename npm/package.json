@@ -1,0 +1,42 @@
+{
+  "name": "rust-javascript-obfuscator",
+  "version": "0.1.0",
+  "description": "Rust-powered drop-in replacement for javascript-obfuscator.",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/javascript-obfuscator/rust-javascript-obfuscator"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "README.md",
+    "*.node"
+  ],
+  "napi": {
+    "name": "obfuscator",
+    "triples": {
+      "defaults": true,
+      "additional": [
+        "x86_64-unknown-linux-musl",
+        "aarch64-unknown-linux-gnu",
+        "aarch64-apple-darwin",
+        "aarch64-unknown-linux-musl",
+        "x86_64-pc-windows-msvc"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "napi build --platform --release --cargo-cwd ../crates/obfuscator-napi",
+    "build:debug": "napi build --platform --cargo-cwd ../crates/obfuscator-napi",
+    "test": "node test/smoke.test.js"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^2.18.0"
+  },
+  "engines": {
+    "node": ">= 14"
+  }
+}
