@@ -1,0 +1,8 @@
+{ "seed": 1, "compact": true, "stringArray": true, "stringArrayThreshold": 1,
+  "stringArrayRotate": true, "stringArrayShuffle": true,
+  "stringArrayEncoding": ["base64"], "identifierNamesGenerator": "hexadecimal",
+  "renameGlobals": true, "numbersToExpressions": true,
+  "splitStrings": true, "splitStringsChunkLength": 4, "transformObjectKeys": true,
+  "controlFlowFlattening": true, "controlFlowFlatteningThreshold": 1,
+  "deadCodeInjection": true, "deadCodeInjectionThreshold": 1,
+  "selfDefending": true, "unicodeEscapeSequence": true, "simplify": false }
