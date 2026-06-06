@@ -21,6 +21,7 @@ pub mod debug_protection;
 pub mod disable_console_output;
 pub mod domain_lock;
 pub mod numbers_to_expressions;
+pub mod rename_identifiers;
 pub mod self_defending;
 pub mod split_strings;
 pub mod template;
@@ -51,6 +52,9 @@ pub fn registry() -> Vec<Box<dyn TransformStage>> {
         // === Converting passes ===
         Box::new(numbers_to_expressions::NumbersToExpressionsTransform),
         Box::new(split_strings::SplitStringsTransform),
+        // === Renaming (must run before string-array so the renamed identifiers go
+        // through string-array extraction with their final names) ===
+        Box::new(rename_identifiers::RenameIdentifiersTransform),
         // === Helper injection (runs last; insertion order matters — last-inserted ends
         // up first in the output, so debug-protection wraps everything else) ===
         Box::new(disable_console_output::DisableConsoleOutputTransform),

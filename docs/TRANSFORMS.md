@@ -9,7 +9,7 @@ Status: `❌` not started · `🚧` in progress · `✅` implemented & parity-ve
 | 1 | Numbers to expressions | ✅ | `numbersToExpressions` | `transforms/numbers_to_expressions.rs` | `converting-transformers/NumberToNumericalExpressionTransformer.ts` |
 | 2 | Split strings | ✅ | `splitStrings`, `splitStringsChunkLength` | `transforms/split_strings.rs` | `converting-transformers/SplitStringTransformer.ts` |
 | 3 | Transform object keys | ❌ | `transformObjectKeys` | `transforms/transform_object_keys.rs` | `converting-transformers/ObjectExpressionKeysTransformer.ts` |
-| 4 | Identifier renaming | ❌ | `identifierNamesGenerator`, `renameGlobals`, `renameProperties`, `renamePropertiesMode`, `identifiersDictionary`, `identifiersPrefix`, `identifierNamesCache`, `reservedNames`, `ignoreImports` | `transforms/rename_identifiers.rs` | `rename-identifiers-transformers/ScopeIdentifiersTransformer.ts` |
+| 4 | Identifier renaming | ✅² | `identifierNamesGenerator`, `renameGlobals`, `identifiersDictionary`, `identifiersPrefix`, `identifierNamesCache`, `reservedNames` | `transforms/rename_identifiers.rs` | `rename-identifiers-transformers/ScopeIdentifiersTransformer.ts` |
 | 5 | Control flow flattening | ❌ | `controlFlowFlattening`, `controlFlowFlatteningThreshold` | `transforms/control_flow_flattening.rs` | `control-flow-transformers/ControlFlowTransformer.ts` |
 | 6 | Dead code injection | ❌ | `deadCodeInjection`, `deadCodeInjectionThreshold` | `transforms/dead_code_injection.rs` | `dead-code-injection-transformers/DeadCodeInjectionTransformer.ts` |
 | 7 | String array (extraction) | ❌ | `stringArray`, `stringArrayThreshold`, `reservedStrings`, `forceTransformStrings` | `transforms/string_array.rs` | `string-array-transformers/StringArrayTransformer.ts` |
@@ -26,9 +26,14 @@ Status: `❌` not started · `🚧` in progress · `✅` implemented & parity-ve
 | 18 | Domain lock | ✅¹ | `domainLock`, `domainLockRedirectUrl` | `transforms/domain_lock.rs` | `custom-code-helpers/domain-lock/` |
 
 ¹ Helper-injection transforms ship a functional guard but the injected template
-itself is NOT yet re-obfuscated. Once identifier renaming and string-array
-extraction land, the template-injection pipeline must run those passes over each
-helper for visual parity with upstream. The behavior is identical today.
+itself is NOT yet re-obfuscated. Once string-array extraction lands, the
+template-injection pipeline must run it over each helper for visual parity with
+upstream. The behavior is identical today.
+
+² Identifier renaming covers hex / mangled / mangled-shuffled / dictionary
+generators, `renameGlobals`, exact-match `reservedNames`, `identifiersPrefix`,
+and writes the `identifierNamesCache`. Property renaming (`renameProperties`,
+`renamePropertiesMode`) and `ignoreImports` are scoped for a follow-up.
 | 19 | Unicode escape sequence | ❌ | `unicodeEscapeSequence` | `transforms/unicode_escape.rs` | `finalizing-transformers/EscapeSequenceTransformer.ts` |
 | 20 | Source map | ❌ | `sourceMap`, `sourceMapBaseUrl`, `sourceMapFileName`, `sourceMapMode`, `sourceMapSourcesMode` | (cross-cutting, in `pipeline.rs`) | `source-map/` |
 | 21 | Identifier names cache | ❌ | `identifierNamesCache` | (within rename_identifiers) | `options/normalizer-rules/IdentifierNamesCacheRule.ts` |
