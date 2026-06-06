@@ -11,6 +11,7 @@ pub mod options;
 pub mod pipeline;
 pub mod semantic;
 pub mod transforms;
+pub mod unicode_escape;
 
 pub use crate::error::{ObfuscationError, Result};
 pub use crate::options::ObfuscatorOptions;

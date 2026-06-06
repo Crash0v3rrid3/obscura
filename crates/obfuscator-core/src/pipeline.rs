@@ -72,6 +72,9 @@ pub fn obfuscate(source: &str, options: ObfuscatorOptions) -> Result<Obfuscation
     let codegen_result = Codegen::new().with_options(codegen_opts).build(&program);
 
     let mut code = codegen_result.code;
+    if ctx.options.unicode_escape_sequence {
+        code = crate::unicode_escape::escape_strings(&code);
+    }
     let source_map: Option<String> = if want_source_map {
         codegen_result.map.as_ref().map(oxc_sourcemap::OwnedSourceMap::to_json_string)
     } else {
