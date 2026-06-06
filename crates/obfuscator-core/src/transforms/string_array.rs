@@ -23,12 +23,12 @@
 //! given a seed.
 
 use base64::Engine as _;
+use indexmap::IndexMap;
 use oxc_allocator::{Allocator, Vec as ArenaVec};
 use oxc_ast::ast::{Argument, Expression, ImportDeclaration, Program, PropertyKey, StringLiteral};
 use oxc_ast::AstBuilder;
 use oxc_ast_visit::walk_mut::walk_expression;
 use oxc_ast_visit::VisitMut;
-use indexmap::IndexMap;
 use oxc_span::SPAN;
 use rand::Rng;
 use rustc_hash::{FxBuildHasher, FxHashMap};
@@ -103,7 +103,7 @@ impl TransformStage for StringArrayTransform {
         // Final call-site index for original string `orig` is
         //   ((new_pos[orig] - rotation) mod N) + index_shift
         let mut call_index: FxHashMap<String, u32> = FxHashMap::default();
-        for (orig_idx, (s, _)) in collector.entries.iter().enumerate() {
+        for (orig_idx, (s, ())) in collector.entries.iter().enumerate() {
             let pos = new_pos[&(orig_idx as u32)] as i32;
             let ci = (pos - rotation).rem_euclid(n.max(1)) + index_shift;
             call_index.insert(s.clone(), ci as u32);
@@ -204,14 +204,21 @@ fn build_prelude(
         }
     };
 
-    let mut body = String::from("[");
+    // Stream JSON encoding directly into a single byte buffer instead of allocating a
+    // fresh `String` per entry via `serde_json::to_string`. `to_writer` borrows the
+    // buffer, so the array body materializes in one allocation overall.
+    let mut body_bytes: Vec<u8> = Vec::with_capacity(encoded_entries.len() * 8 + 2);
+    body_bytes.push(b'[');
     for (i, s) in encoded_entries.iter().enumerate() {
         if i > 0 {
-            body.push(',');
+            body_bytes.push(b',');
         }
-        let _ = serde_json::to_string(s).map(|encoded| body.push_str(&encoded));
+        let _ = serde_json::to_writer(&mut body_bytes, s);
     }
-    body.push(']');
+    body_bytes.push(b']');
+    // `serde_json::to_writer` emits valid UTF-8 for string values; our delimiters are
+    // ASCII, so the buffer is guaranteed UTF-8.
+    let body = String::from_utf8(body_bytes).unwrap_or_default();
 
     let decoder_polyfill = "\nfunction __obf_b64_decode(s){if(typeof atob==='function')return atob(s);var c='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';s=String(s).replace(/=+$/,'');var o='';for(var bc=0,bs=0,b,i=0;(b=s.charAt(i++));){b=c.indexOf(b);if(~b){bs=bc%4?bs*64+b:b;if(bc++%4)o+=String.fromCharCode(255&(bs>>((-2*bc)&6)))}}return o}";
 
