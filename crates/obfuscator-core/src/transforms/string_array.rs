@@ -28,9 +28,10 @@ use oxc_ast::ast::{Argument, Expression, ImportDeclaration, Program, PropertyKey
 use oxc_ast::AstBuilder;
 use oxc_ast_visit::walk_mut::walk_expression;
 use oxc_ast_visit::VisitMut;
+use indexmap::IndexMap;
 use oxc_span::SPAN;
 use rand::Rng;
-use rustc_hash::FxHashMap;
+use rustc_hash::{FxBuildHasher, FxHashMap};
 
 use crate::context::ObfuscationContext;
 use crate::error::Result;
@@ -60,20 +61,19 @@ impl TransformStage for StringArrayTransform {
         let reserved: rustc_hash::FxHashSet<String> =
             ctx.options.reserved_strings.iter().cloned().collect();
         let mut collector = Collector {
-            seen: FxHashMap::default(),
-            ordered: Vec::new(),
+            entries: IndexMap::with_hasher(FxBuildHasher),
             threshold: ctx.options.string_array_threshold,
             reserved,
         };
         collector.visit_program(program);
-        if collector.ordered.is_empty() {
+        if collector.entries.is_empty() {
             return Ok(());
         }
 
         // Pass 2: shuffle the storage order + pick a rotation offset (both deterministic
         // via ctx.rng). The shuffle reorders the stored array; rotation is compensated for
         // by the wrapper at runtime via `array[(i + rotation) mod N]`.
-        let mut entries = collector.ordered.clone();
+        let mut entries: Vec<String> = collector.entries.keys().cloned().collect();
         // Maintain `pos_to_orig` (storage position → original index) alongside the
         // forward map `new_pos` (original index → storage position) so each Fisher-Yates
         // swap is two map writes plus a vec swap — O(1) instead of an O(N) map scan.
@@ -103,8 +103,8 @@ impl TransformStage for StringArrayTransform {
         // Final call-site index for original string `orig` is
         //   ((new_pos[orig] - rotation) mod N) + index_shift
         let mut call_index: FxHashMap<String, u32> = FxHashMap::default();
-        for (s, orig_idx) in &collector.seen {
-            let pos = new_pos[orig_idx] as i32;
+        for (orig_idx, (s, _)) in collector.entries.iter().enumerate() {
+            let pos = new_pos[&(orig_idx as u32)] as i32;
             let ci = (pos - rotation).rem_euclid(n.max(1)) + index_shift;
             call_index.insert(s.clone(), ci as u32);
         }
@@ -290,9 +290,10 @@ fn rc4_encrypt(key: &[u8], data: &[u8]) -> Vec<u8> {
 }
 
 struct Collector {
-    /// value -> index in `ordered`. Deduplicates identical strings.
-    seen: FxHashMap<String, u32>,
-    ordered: Vec<String>,
+    /// value -> insertion index. `IndexMap` preserves insertion order while
+    /// deduplicating identical strings, replacing the previous `seen`+`ordered`
+    /// pair (which kept two heap copies of every string).
+    entries: IndexMap<String, (), FxBuildHasher>,
     threshold: f32,
     reserved: rustc_hash::FxHashSet<String>,
 }
@@ -302,19 +303,18 @@ impl Collector {
         if s.is_empty() || self.reserved.contains(s) {
             return None;
         }
-        if let Some(&i) = self.seen.get(s) {
-            return Some(i);
+        if let Some(i) = self.entries.get_index_of(s) {
+            return Some(i as u32);
         }
         // Probabilistic threshold gate — for parity with upstream's stringArrayThreshold.
         // v1 keeps things simple: threshold=0 → skip nothing; threshold<1 → skip strings
         // proportionally. Upstream draws per-string from RNG; we'll match exactly once the
         // shared RNG plumbing is hooked here. For now: threshold acts as a hard skip ratio
         // approximation — strings below idx*(1-threshold) are inline.
-        let i = self.ordered.len() as u32;
+        let i = self.entries.len() as u32;
         // (Threshold gating intentionally simplified — see follow-up T-07.)
         let _ = self.threshold;
-        self.seen.insert(s.to_string(), i);
-        self.ordered.push(s.to_string());
+        self.entries.insert(s.to_string(), ());
         Some(i)
     }
 }
