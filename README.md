@@ -13,12 +13,59 @@ Built on the [oxc](https://oxc.rs/) JavaScript toolchain. Ships as:
 
 In development. See [`docs/AGENT_ONBOARDING.md`](docs/AGENT_ONBOARDING.md) if you're an AI agent picking up work.
 
-## Quick start (once built)
+## Usage
+
+Install the CLI:
 
 ```bash
 cargo install --path crates/obfuscator-cli
-obfuscator-cli input.js --output out.js --options config.json
 ```
+
+### Single file
+
+```bash
+obfuscator-cli input.js --output out.js
+# stdin → stdout
+cat input.js | obfuscator-cli - --output -
+# defaults to <stem>-obfuscated.js next to the input
+obfuscator-cli input.js
+```
+
+### Directory mode
+
+```bash
+obfuscator-cli ./src --output ./dist \
+    --exclude '**/vendor/**' --exclude '**/*.min.js'
+```
+
+Walks the input tree, mirrors the directory layout under `--output`, and
+obfuscates every `.js` file. Use `--exclude` (repeatable, or comma-separated)
+to skip globs. When `--identifier-names-cache-path` is set the identifier
+cache is shared across files for stable cross-file renames.
+
+### Options
+
+`obfuscator-cli` accepts the full upstream `javascript-obfuscator` flag set.
+JSON config is loaded with `--config <path>`; any flags you pass on the command
+line override values from the config file. Boolean flags accept both `--foo`
+and `--no-foo`; multi-value flags (`--domain-lock`, `--reserved-names`,
+`--string-array-encoding`, …) accept space- or comma-separated values.
+
+```bash
+obfuscator-cli input.js \
+    --config opts.json \
+    --output out.js \
+    --seed 42 \
+    --string-array --string-array-threshold 0.9 \
+    --string-array-encoding base64 rc4 \
+    --domain-lock alpha.com beta.com \
+    --identifier-names-generator mangled \
+    --source-map --source-map-mode separate
+```
+
+With `--source-map --source-map-mode separate` the sidecar `.map` file is
+written next to the output. `inline` embeds the map as a data URI in the
+output JS. Run `obfuscator-cli --help` for the full flag listing.
 
 ## Repo layout
 
