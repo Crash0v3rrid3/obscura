@@ -1,0 +1,1 @@
+class Animal{constructor(_0x51abd2){this['nam'+'e']=_0x51abd2;}['spe'+'ak'](){return this['nam'+'e']+('\x20ma'+'kes'+'\x20a\x20'+'sou'+'nd.');}}class Dog extends Animal{['spe'+'ak'](){return this['nam'+'e']+('\x20ba'+'rks'+'.');}}const d=new Dog('Rex');console['log'](d['spe'+'ak']());

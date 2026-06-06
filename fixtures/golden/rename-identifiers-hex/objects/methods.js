@@ -1,0 +1,1 @@
+const calculator={'value':0x0,'add'(_0x184cfb){this['value']+=_0x184cfb;return this;},'sub'(_0x3a003e){this['value']-=_0x3a003e;return this;},get 'result'(){return this['value'];},set 'result'(_0x3359cf){this['value']=_0x3359cf;}};const computed={['key_'+0x1]:'a',['key_'+0x2]:'b'};console['log'](calculator['add'](0x5)['sub'](0x2)['result'],computed);

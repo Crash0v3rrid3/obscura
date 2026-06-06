@@ -1,0 +1,1 @@
+const greeting='hello,\x20world';console['log'](greeting);

@@ -1,0 +1,1 @@
+const user={'name':'alice','age':0x1e,'address':{'city':'NYC'}};const {name,age,address:{city}}=user;const arr=[0x1,0x2,0x3,0x4,0x5];const [first,second,...rest]=arr;function greet({name:name='stranger',greeting:greeting='hi'}={}){return greeting+',\x20'+name;}console['log'](name,age,city,first,second,rest,greet({'name':'bob'}));

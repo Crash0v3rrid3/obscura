@@ -23,48 +23,59 @@ const GOLDEN = join(ROOT, 'fixtures/golden');
 // Option sets to generate. Each transform enables ONLY itself (plus required
 // dependencies) so per-transform parity tests are isolated.
 // Seed is always pinned to 1 for determinism.
+//
+// `BASE_OFF` disables every other transform so per-transform sets isolate
+// just the transform under test. We layer the test-specific option on top.
+const BASE_OFF = {
+  seed: 1,
+  compact: true,
+  simplify: false,
+  stringArray: false,
+  stringArrayRotate: false,
+  stringArrayShuffle: false,
+  stringArrayCallsTransform: false,
+  stringArrayThreshold: 0,
+  renameGlobals: false,
+  numbersToExpressions: false,
+  splitStrings: false,
+  transformObjectKeys: false,
+  unicodeEscapeSequence: false,
+  selfDefending: false,
+  debugProtection: false,
+  disableConsoleOutput: false,
+  controlFlowFlattening: false,
+  deadCodeInjection: false,
+};
+
 const OPTION_SETS = {
   default: { seed: 1 },
-  'string-array-only': {
-    seed: 1, compact: true, stringArray: true, stringArrayThreshold: 1,
-    controlFlowFlattening: false, deadCodeInjection: false, simplify: false,
-    renameGlobals: false,
-  },
+  'identity': { ...BASE_OFF },
+  'string-array-only': { ...BASE_OFF, stringArray: true, stringArrayThreshold: 1 },
   'string-array-base64': {
-    seed: 1, compact: true, stringArray: true, stringArrayThreshold: 1,
-    stringArrayEncoding: ['base64'], simplify: false,
+    ...BASE_OFF, stringArray: true, stringArrayThreshold: 1, stringArrayEncoding: ['base64'],
   },
   'string-array-rc4': {
-    seed: 1, compact: true, stringArray: true, stringArrayThreshold: 1,
-    stringArrayEncoding: ['rc4'], simplify: false,
+    ...BASE_OFF, stringArray: true, stringArrayThreshold: 1, stringArrayEncoding: ['rc4'],
   },
   'rename-identifiers-hex': {
-    seed: 1, compact: true, identifierNamesGenerator: 'hexadecimal-number',
-    renameGlobals: false, stringArray: false, simplify: false,
+    ...BASE_OFF, identifierNamesGenerator: 'hexadecimal',
   },
   'rename-identifiers-mangled': {
-    seed: 1, compact: true, identifierNamesGenerator: 'mangled',
-    renameGlobals: false, stringArray: false, simplify: false,
+    ...BASE_OFF, identifierNamesGenerator: 'mangled',
   },
   'control-flow-flattening': {
-    seed: 1, compact: true, controlFlowFlattening: true,
-    controlFlowFlatteningThreshold: 1, stringArray: false, simplify: false,
+    ...BASE_OFF, controlFlowFlattening: true, controlFlowFlatteningThreshold: 1,
   },
   'dead-code-injection': {
-    seed: 1, compact: true, deadCodeInjection: true,
-    deadCodeInjectionThreshold: 1, stringArray: false, simplify: false,
+    ...BASE_OFF, deadCodeInjection: true, deadCodeInjectionThreshold: 1,
   },
-  'self-defending': { seed: 1, compact: true, selfDefending: true, stringArray: false, simplify: false },
-  'debug-protection': { seed: 1, compact: true, debugProtection: true, stringArray: false, simplify: false },
-  'disable-console': { seed: 1, compact: true, disableConsoleOutput: true, stringArray: false, simplify: false },
-  'unicode-escape': { seed: 1, compact: true, unicodeEscapeSequence: true, stringArray: false, simplify: false },
-  'numbers-to-expressions': {
-    seed: 1, compact: true, numbersToExpressions: true, stringArray: false, simplify: false,
-  },
-  'split-strings': {
-    seed: 1, compact: true, splitStrings: true, splitStringsChunkLength: 3,
-    stringArray: false, simplify: false,
-  },
+  'self-defending': { ...BASE_OFF, selfDefending: true },
+  'debug-protection': { ...BASE_OFF, debugProtection: true },
+  'disable-console': { ...BASE_OFF, disableConsoleOutput: true },
+  'unicode-escape': { ...BASE_OFF, unicodeEscapeSequence: true },
+  'numbers-to-expressions': { ...BASE_OFF, numbersToExpressions: true },
+  'split-strings': { ...BASE_OFF, splitStrings: true, splitStringsChunkLength: 3 },
+  'transform-object-keys': { ...BASE_OFF, transformObjectKeys: true },
   'high-obfuscation': { seed: 1, optionsPreset: 'high-obfuscation' },
 };
 

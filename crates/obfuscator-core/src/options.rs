@@ -35,8 +35,7 @@ pub enum StringArrayEncoding {
 #[serde(rename_all = "kebab-case")]
 pub enum IdentifierNamesGenerator {
     #[default]
-    HexadecimalNumber,
-    HexadecimalNumericSeparator,
+    Hexadecimal,
     Mangled,
     MangledShuffled,
     Dictionary,

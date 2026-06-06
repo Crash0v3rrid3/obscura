@@ -1,0 +1,1 @@
+export const PI=0xbd7+-0x2104+-0x18*-0xe2+0.14158999999999988;export function area(_0x2bf195){return PI*_0x2bf195*_0x2bf195;}export class Circle{constructor(_0x277109){this['r']=_0x277109;}['area'](){return area(this['r']);}}export default Circle;

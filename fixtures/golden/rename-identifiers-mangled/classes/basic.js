@@ -1,0 +1,1 @@
+class Animal{constructor(a){this['name']=a;}['speak'](){return this['name']+'\x20makes\x20a\x20sound.';}}class Dog extends Animal{['speak'](){return this['name']+'\x20barks.';}}const d=new Dog('Rex');console['log'](d['speak']());

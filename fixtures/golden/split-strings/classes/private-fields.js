@@ -1,0 +1,1 @@
+class Counter{#count=0x0;static #instances=0x0;constructor(){Counter.#instances++;}['inc'+'rem'+'ent'](){this.#count++;return this.#count;}static get['ins'+'tan'+'ces'](){return Counter.#instances;}}const c=new Counter();c['inc'+'rem'+'ent']();console['log'](c['inc'+'rem'+'ent'](),Counter['ins'+'tan'+'ces']);

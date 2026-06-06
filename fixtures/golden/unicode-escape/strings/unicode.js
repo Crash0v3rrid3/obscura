@@ -1,0 +1,1 @@
+const emoji='\ud83d\udc4b\x20\ud83c\udf0d\x20\ud83d\ude80';const cjk='\u4f60\u597d\u4e16\u754c\x20\u3053\u3093\u306b\u3061\u306f\x20\uc548\ub155\ud558\uc138\uc694';const escaped='\x74\x61\x62\x09\x68\x65\x72\x65\x0a\x6e\x65\x77\x6c\x69\x6e\x65\x22\x71\x75\x6f\x74\x65';const surrogates='\ud83d\ude00';console['\x6c\x6f\x67'](emoji,cjk,escaped,surrogates);

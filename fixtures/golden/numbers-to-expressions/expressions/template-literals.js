@@ -1,0 +1,1 @@
+const name='world';const greeting='hello,\x20'+name+'!';const multi='line\x20one\x0aline\x20two\x0a'+(0x12f8+-0x2*0x97d+0x3+(-0x329*0x5+0x190e*0x1+0x107*-0x9));console['log'](greeting,multi);

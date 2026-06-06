@@ -1,0 +1,1 @@
+function add(c,d){return c+d;}const multiply=function(c,d){return c*d;};const subtract=(c,d)=>c-d;function fibonacci(a){if(a<=0x1)return a;return fibonacci(a-0x1)+fibonacci(a-0x2);}console['log'](add(0x1,0x2),multiply(0x3,0x4),subtract(0x5,0x1),fibonacci(0xa));

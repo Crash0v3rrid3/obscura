@@ -1,0 +1,1 @@
+import a,{PI,area as b}from'./exports.js';import*as d from'./exports.js';const c=new a(0x2);console['log'](c['area'](),PI,b(0x3),d['PI']);

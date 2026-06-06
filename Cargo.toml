@@ -26,6 +26,8 @@ oxc_diagnostics  = "0.134"
 oxc_parser       = "0.134"
 oxc_semantic     = "0.134"
 oxc_span         = "0.134"
+oxc_str          = "0.134"
+oxc_syntax       = "0.134"
 oxc_sourcemap    = "7"
 
 # Internal

@@ -17,6 +17,8 @@ use oxc_ast::ast::Program;
 use crate::context::ObfuscationContext;
 use crate::error::Result;
 
+pub mod split_strings;
+
 /// A single pass over the AST.
 pub trait TransformStage: Send + Sync {
     /// Human-readable name; used in error messages and debug output.
@@ -36,5 +38,5 @@ pub trait TransformStage: Send + Sync {
 /// Currently empty — Phase 2 will populate this. Phase 0 ships an identity pipeline so the
 /// scaffold compiles and the parity harness can establish a baseline.
 pub fn registry() -> Vec<Box<dyn TransformStage>> {
-    Vec::new()
+    vec![Box::new(split_strings::SplitStringsTransform)]
 }

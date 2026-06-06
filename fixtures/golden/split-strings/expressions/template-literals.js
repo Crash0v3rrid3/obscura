@@ -1,0 +1,1 @@
+const name='wor'+'ld';const greeting='hel'+'lo,'+'\x20'+name+'!';const multi='lin'+'e\x20o'+'ne\x0a'+'lin'+'e\x20t'+'wo\x0a'+(0x1+0x2);console['log'](greeting,multi);

@@ -7,7 +7,7 @@ Status: `❌` not started · `🚧` in progress · `✅` implemented & parity-ve
 | # | Transform | Status | Options | Rust module | Upstream source |
 |---|---|---|---|---|---|
 | 1 | Numbers to expressions | ❌ | `numbersToExpressions` | `transforms/numbers_to_expressions.rs` | `converting-transformers/NumberToNumericalExpressionTransformer.ts` |
-| 2 | Split strings | ❌ | `splitStrings`, `splitStringsChunkLength` | `transforms/split_strings.rs` | `converting-transformers/SplitStringTransformer.ts` |
+| 2 | Split strings | ✅ | `splitStrings`, `splitStringsChunkLength` | `transforms/split_strings.rs` | `converting-transformers/SplitStringTransformer.ts` |
 | 3 | Transform object keys | ❌ | `transformObjectKeys` | `transforms/transform_object_keys.rs` | `converting-transformers/ObjectExpressionKeysTransformer.ts` |
 | 4 | Identifier renaming | ❌ | `identifierNamesGenerator`, `renameGlobals`, `renameProperties`, `renamePropertiesMode`, `identifiersDictionary`, `identifiersPrefix`, `identifierNamesCache`, `reservedNames`, `ignoreImports` | `transforms/rename_identifiers.rs` | `rename-identifiers-transformers/ScopeIdentifiersTransformer.ts` |
 | 5 | Control flow flattening | ❌ | `controlFlowFlattening`, `controlFlowFlatteningThreshold` | `transforms/control_flow_flattening.rs` | `control-flow-transformers/ControlFlowTransformer.ts` |

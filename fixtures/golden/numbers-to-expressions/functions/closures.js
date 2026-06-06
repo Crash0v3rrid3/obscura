@@ -1,0 +1,1 @@
+function makeCounter(){let _0x58053b=0x1969*-0x1+0xff0+0x979;return{'increment'(){_0x58053b++;return _0x58053b;},'decrement'(){_0x58053b--;return _0x58053b;},get 'value'(){return _0x58053b;}};}const counter=makeCounter();counter['increment']();counter['increment']();counter['decrement']();console['log'](counter['value']);

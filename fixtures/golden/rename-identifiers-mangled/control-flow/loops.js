@@ -1,0 +1,1 @@
+function sumTo(a){let b=0x0;for(let c=0x1;c<=a;c++)b+=c;return b;}function findFirst(a,b){let c=0x0;while(c<a['length']){if(b(a[c]))return a[c];c++;}return undefined;}function*take(a,b){let c=0x0;for(const d of a){if(c++>=b)break;yield d;}}console['log'](sumTo(0x64),findFirst([0x1,0x2,0x3,0x4],a=>a%0x2===0x0));

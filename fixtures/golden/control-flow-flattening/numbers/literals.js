@@ -1,0 +1,1 @@
+const integer=0x2a;const float=3.14159;const hex=0xff;const octal=0x3f;const binary=0xa;const exp=0x2540be400;const bigint=0x20000000000001n;const negative=-0x7b;const numericSeparator=0xf4240;console['log'](integer,float,hex,octal,binary,exp,bigint,negative,numericSeparator);

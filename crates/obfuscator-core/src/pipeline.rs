@@ -54,6 +54,8 @@ pub fn obfuscate(source: &str, options: ObfuscatorOptions) -> Result<Obfuscation
 
     let codegen_opts = CodegenOptions {
         minify: ctx.options.compact,
+        // Upstream's escodegen prefers single quotes; match it for closer parity.
+        single_quote: true,
         comments: oxc_codegen::CommentOptions::disabled(),
         ..CodegenOptions::default()
     };

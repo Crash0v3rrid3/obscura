@@ -536,6 +536,8 @@ dependencies = [
  "oxc_semantic",
  "oxc_sourcemap",
  "oxc_span",
+ "oxc_str",
+ "oxc_syntax",
  "rand",
  "rand_chacha",
  "rand_seeder",

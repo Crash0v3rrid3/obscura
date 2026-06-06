@@ -1,0 +1,1 @@
+export const PI=3.14159;export function area(a){return PI*a*a;}export class Circle{constructor(a){this['r']=a;}['area'](){return area(this['r']);}}export default Circle;

@@ -1,0 +1,1 @@
+import _0x11dbb7,{PI,area as _0x41c13d}from'./exports.js';import*as _0x2767d8 from'./exports.js';const c=new _0x11dbb7(0x2);console['log'](c['area'](),PI,_0x41c13d(0x3),_0x2767d8['PI']);

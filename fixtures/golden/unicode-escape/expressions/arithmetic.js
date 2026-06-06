@@ -1,0 +1,1 @@
+const a=0x1+0x2*0x3;const b=(a-0x4)/0x5;const c=Math['\x70\x6f\x77'](b,0x2);const d=a>b?'\x61':'\x62';console['\x6c\x6f\x67'](a,b,c,d);

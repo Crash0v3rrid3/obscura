@@ -1,0 +1,1 @@
+async function fetchData(a){const b=await fetch('/api/items/'+a);if(!b['ok'])throw new Error('HTTP\x20'+b['status']);return b['json']();}async function fetchAll(a){const b=await Promise['all'](a['map'](fetchData));return b['filter'](Boolean);}fetchAll([0x1,0x2,0x3])['then'](a=>console['log'](a))['catch'](a=>console['error'](a));

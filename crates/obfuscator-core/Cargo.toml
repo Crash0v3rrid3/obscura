@@ -21,6 +21,8 @@ oxc_diagnostics = { workspace = true }
 oxc_parser      = { workspace = true }
 oxc_semantic    = { workspace = true }
 oxc_span        = { workspace = true }
+oxc_str         = { workspace = true }
+oxc_syntax      = { workspace = true }
 oxc_sourcemap   = { workspace = true }
 
 serde       = { workspace = true }

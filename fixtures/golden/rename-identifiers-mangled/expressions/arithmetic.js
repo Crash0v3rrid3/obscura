@@ -1,0 +1,1 @@
+const a=0x1+0x2*0x3;const b=(a-0x4)/0x5;const c=Math['pow'](b,0x2);const d=a>b?'a':'b';console['log'](a,b,c,d);

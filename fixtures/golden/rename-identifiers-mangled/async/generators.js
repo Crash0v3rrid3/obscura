@@ -1,0 +1,1 @@
+function*range(a,b,c=0x1){for(let d=a;d<b;d+=c)yield d;}async function*asyncRange(a,b){for(let c=a;c<b;c++){await Promise['resolve']();yield c;}}((async()=>{const a=[...range(0x0,0x5)];const b=[];for await(const c of asyncRange(0x0,0x5))b['push'](c);console['log'](a,b);})());

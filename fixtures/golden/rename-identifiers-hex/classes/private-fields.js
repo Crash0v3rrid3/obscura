@@ -1,0 +1,1 @@
+class Counter{#count=0x0;static #instances=0x0;constructor(){Counter.#instances++;}['increment'](){this.#count++;return this.#count;}static get['instances'](){return Counter.#instances;}}const c=new Counter();c['increment']();console['log'](c['increment'](),Counter['instances']);

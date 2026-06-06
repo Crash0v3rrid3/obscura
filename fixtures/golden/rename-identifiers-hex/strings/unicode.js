@@ -1,0 +1,1 @@
+const emoji='👋\x20🌍\x20🚀';const cjk='你好世界\x20こんにちは\x20안녕하세요';const escaped='tab\x09here\x0anewline\x22quote';const surrogates='😀';console['log'](emoji,cjk,escaped,surrogates);
