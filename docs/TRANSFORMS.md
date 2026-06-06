@@ -15,7 +15,7 @@ Status: `❌` not started · `🚧` in progress · `✅` implemented & parity-ve
 | 7 | String array (extraction) | ✅³ | `stringArray`, `reservedStrings` | `transforms/string_array.rs` | `string-array-transformers/StringArrayTransformer.ts` |
 | 8 | String array rotation | ✅ | `stringArrayRotate` | (within `transforms/string_array.rs`) | `string-array-transformers/StringArrayRotateFunctionTransformer.ts` |
 | 9 | String array shuffle | ✅ | `stringArrayShuffle` | (within `transforms/string_array.rs`) | (within rotate transformer) |
-| 10 | String array index shift | ❌ | `stringArrayIndexShift` | `transforms/string_array_index_shift.rs` | `string-array-transformers/StringArrayCallsWrapperTransformer.ts` |
+| 10 | String array index shift | ✅ | `stringArrayIndexShift` | (within `transforms/string_array.rs`) | `string-array-transformers/StringArrayCallsWrapperTransformer.ts` |
 | 11 | String array indexes type | ❌ | `stringArrayIndexesType` | (within string_array) | (within calls wrapper) |
 | 12 | String array calls transform | ❌ | `stringArrayCallsTransform`, `stringArrayCallsTransformThreshold` | `transforms/string_array_calls_transform.rs` | `string-array-transformers/StringArrayCallsTransformTransformer.ts` |
 | 13 | String array encoding | ✅ | `stringArrayEncoding` (none/base64/rc4) | (within `transforms/string_array.rs`) | `string-array-transformers/StringArrayEncoding*.ts` |

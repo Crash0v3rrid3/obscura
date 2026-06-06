@@ -100,13 +100,19 @@ impl TransformStage for StringArrayTransform {
         let n = entries.len() as i32;
         let rotation: i32 =
             if ctx.options.string_array_rotate && n > 1 { ctx.rng.gen_range(1..n) } else { 0 };
+        // Index shift: a constant added to every caller-supplied index. The wrapper
+        // subtracts it before indexing. Pure visual obfuscation — adds opaque addition
+        // arithmetic to every call site.
+        let index_shift: i32 =
+            if ctx.options.string_array_index_shift { ctx.rng.gen_range(0x100..0x1000) } else { 0 };
 
-        // Final call-site index for original string `orig` is `(new_pos[orig] - rotation) mod N`.
+        // Final call-site index for original string `orig` is
+        //   ((new_pos[orig] - rotation) mod N) + index_shift
         let mut call_index: FxHashMap<String, u32> = FxHashMap::default();
         for (s, orig_idx) in &collector.seen {
             let pos = new_pos[orig_idx] as i32;
-            let ci = (pos - rotation).rem_euclid(n.max(1)) as u32;
-            call_index.insert(s.clone(), ci);
+            let ci = (pos - rotation).rem_euclid(n.max(1)) + index_shift;
+            call_index.insert(s.clone(), ci as u32);
         }
 
         // Pass 3: choose wrapper + array names.
@@ -139,9 +145,17 @@ impl TransformStage for StringArrayTransform {
             String::new()
         };
 
-        // Pass 6: prepend the prelude (encoded array + wrapper that compensates for rotation).
-        let prelude =
-            build_prelude(&array_name, &wrapper_name, &entries, encoding, &rc4_key, rotation);
+        // Pass 6: prepend the prelude (encoded array + wrapper that compensates for rotation
+        // and the index-shift).
+        let prelude = build_prelude(
+            &array_name,
+            &wrapper_name,
+            &entries,
+            encoding,
+            &rc4_key,
+            rotation,
+            index_shift,
+        );
         inject_prelude_owned(allocator, program, &prelude)?;
 
         Ok(())
@@ -158,6 +172,7 @@ fn build_prelude(
     encoding: StringArrayEncoding,
     rc4_key_b64: &str,
     rotation: i32,
+    index_shift: i32,
 ) -> String {
     let encoded_entries: Vec<String> = match encoding {
         StringArrayEncoding::None => entries.to_vec(),
@@ -190,11 +205,17 @@ fn build_prelude(
 
     let decoder_polyfill = "\nfunction __obf_b64_decode(s){if(typeof atob==='function')return atob(s);var c='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';s=String(s).replace(/=+$/,'');var o='';for(var bc=0,bs=0,b,i=0;(b=s.charAt(i++));){b=c.indexOf(b);if(~b){bs=bc%4?bs*64+b:b;if(bc++%4)o+=String.fromCharCode(255&(bs>>((-2*bc)&6)))}}return o}";
 
-    // The wrapper translates the caller-supplied index `i` into a storage index by adding
-    // the rotation offset (mod N). When rotation=0 this is a no-op.
+    // The wrapper translates the caller-supplied index `i` into a storage index by first
+    // subtracting `index_shift` (an opaque addition baked into each call site), then
+    // adding the rotation offset (mod N). When both are zero this is a no-op.
     let n = entries.len();
-    let idx_expr =
-        if rotation != 0 && n > 0 { format!("(i+{rotation})%{n}") } else { "i".to_string() };
+    let idx_expr = match (index_shift, rotation) {
+        (0, 0) => "i".to_string(),
+        (0, r) if n > 0 => format!("(i+{r})%{n}"),
+        (s, 0) => format!("i-{s}"),
+        (s, r) if n > 0 => format!("((i-{s})+{r})%{n}"),
+        _ => "i".to_string(),
+    };
 
     let body_with_decode = match encoding {
         StringArrayEncoding::None => format!("return {array_name}[{idx_expr}];"),
