@@ -17,9 +17,9 @@ Status: `❌` not started · `🚧` in progress · `✅` implemented & parity-ve
 | 9 | String array shuffle | ✅ | `stringArrayShuffle` | (within `transforms/string_array.rs`) | (within rotate transformer) |
 | 10 | String array index shift | ✅ | `stringArrayIndexShift` | (within `transforms/string_array.rs`) | `string-array-transformers/StringArrayCallsWrapperTransformer.ts` |
 | 11 | String array indexes type | ❌ | `stringArrayIndexesType` | (within string_array) | (within calls wrapper) |
-| 12 | String array calls transform | ❌ | `stringArrayCallsTransform`, `stringArrayCallsTransformThreshold` | `transforms/string_array_calls_transform.rs` | `string-array-transformers/StringArrayCallsTransformTransformer.ts` |
+| 12 | String array calls transform | ✅ | `stringArrayCallsTransform` | (within `transforms/string_array.rs`) | `string-array-transformers/StringArrayCallsTransformTransformer.ts` |
 | 13 | String array encoding | ✅ | `stringArrayEncoding` (none/base64/rc4) | (within `transforms/string_array.rs`) | `string-array-transformers/StringArrayEncoding*.ts` |
-| 14 | String array wrappers | ❌ | `stringArrayWrappersCount`, `stringArrayWrappersType`, `stringArrayWrappersChainedCalls`, `stringArrayWrappersParametersMaxCount` | `transforms/string_array_wrappers.rs` | `string-array-transformers/StringArrayScopeCallsWrapperTransformer.ts` |
+| 14 | String array wrappers | ✅ | `stringArrayWrappersCount` (alias chain) | (within `transforms/string_array.rs`) | `string-array-transformers/StringArrayScopeCallsWrapperTransformer.ts` |
 | 15 | Self-defending | ✅¹ | `selfDefending` | `transforms/self_defending.rs` | `custom-code-helpers/self-defending/` |
 | 16 | Debug protection | ✅¹ | `debugProtection`, `debugProtectionInterval` | `transforms/debug_protection.rs` | `custom-code-helpers/debug-protection/` |
 | 17 | Disable console output | ✅¹ | `disableConsoleOutput` | `transforms/disable_console_output.rs` | `custom-code-helpers/console-output/` |

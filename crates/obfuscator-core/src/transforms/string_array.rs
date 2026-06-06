@@ -115,20 +115,34 @@ impl TransformStage for StringArrayTransform {
             call_index.insert(s.clone(), ci as u32);
         }
 
-        // Pass 3: choose wrapper + array names.
+        // Pass 3: choose wrapper + array names, plus optional alias chain (wrappers count).
         let wrap_n = ctx.rng.gen_range(0x10_0000u32..0xff_ffff);
         let arr_n = ctx.rng.gen_range(0x10_0000u32..0xff_ffff);
         let wrapper_name = format!("_0x{wrap_n:x}");
         let array_name = format!("_0x{arr_n:x}");
+        // stringArrayCallsTransform / stringArrayWrappersCount: build a chain of aliases.
+        // Each alias is `const _0xN = previous;`. Call sites reference the final alias.
+        let n_wrappers = if ctx.options.string_array_calls_transform {
+            ctx.options.string_array_wrappers_count.max(1)
+        } else {
+            0
+        };
+        let mut alias_chain: Vec<String> = Vec::new();
+        for _ in 0..n_wrappers {
+            let n = ctx.rng.gen_range(0x10_0000u32..0xff_ffff);
+            alias_chain.push(format!("_0x{n:x}"));
+        }
+        // Call-site identifier: final alias if any, else the wrapper itself.
+        let callsite_name = alias_chain.last().cloned().unwrap_or_else(|| wrapper_name.clone());
 
-        // Pass 4: rewrite each StringLiteral use to a call to the wrapper with the final
-        // call-site index.
+        // Pass 4: rewrite each StringLiteral use to a call to the callsite name with the
+        // final call-site index.
         let builder = AstBuilder::new(allocator);
-        let wrapper_in_arena: &'a str = allocator.alloc_str(&wrapper_name);
+        let callsite_in_arena: &'a str = allocator.alloc_str(&callsite_name);
         let mut replacer = Replacer {
             allocator,
             builder,
-            wrapper_atom: wrapper_in_arena,
+            wrapper_atom: callsite_in_arena,
             table: &call_index,
             skip_strings_in_key: false,
         };
@@ -146,7 +160,7 @@ impl TransformStage for StringArrayTransform {
         };
 
         // Pass 6: prepend the prelude (encoded array + wrapper that compensates for rotation
-        // and the index-shift).
+        // and the index-shift) + any alias chain.
         let prelude = build_prelude(
             &array_name,
             &wrapper_name,
@@ -155,6 +169,7 @@ impl TransformStage for StringArrayTransform {
             &rc4_key,
             rotation,
             index_shift,
+            &alias_chain,
         );
         inject_prelude_owned(allocator, program, &prelude)?;
 
@@ -173,6 +188,7 @@ fn build_prelude(
     rc4_key_b64: &str,
     rotation: i32,
     index_shift: i32,
+    alias_chain: &[String],
 ) -> String {
     let encoded_entries: Vec<String> = match encoding {
         StringArrayEncoding::None => entries.to_vec(),
@@ -239,8 +255,16 @@ fn build_prelude(
 
     let polyfill =
         if matches!(encoding, StringArrayEncoding::None) { "" } else { decoder_polyfill };
+    // Build the alias chain: const _0xA = wrapper; const _0xB = _0xA; ...
+    use std::fmt::Write as _;
+    let mut aliases = String::new();
+    let mut prev: &str = wrapper_name;
+    for a in alias_chain {
+        let _ = write!(aliases, "const {a}={prev};");
+        prev = a;
+    }
     format!(
-        "var {array_name} = {body};{polyfill}\nfunction {wrapper_name}(i){{ {body_with_decode} }}\n"
+        "var {array_name} = {body};{polyfill}\nfunction {wrapper_name}(i){{ {body_with_decode} }}\n{aliases}"
     )
 }
 

@@ -74,3 +74,5 @@ field_reassign_with_default = "allow"
 float_cmp = "allow"
 # Inner fn definitions after statements are idiomatic for recursive helpers.
 items_after_statements = "allow"
+# build_prelude has many config knobs; refactoring to a struct is busywork.
+too_many_arguments = "allow"
