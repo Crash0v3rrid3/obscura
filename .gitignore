@@ -41,3 +41,4 @@ perf.data*
 
 # Fixtures: keep inputs, ignore locally generated outputs
 fixtures/golden/_local/
+dist/
