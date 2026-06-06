@@ -24,7 +24,7 @@
 //! Options consumed: `controlFlowFlattening`, `controlFlowFlatteningThreshold`.
 
 use oxc_allocator::{Allocator, Vec as ArenaVec};
-use oxc_ast::ast::{Argument, Expression, FunctionBody, Program};
+use oxc_ast::ast::{Argument, ArrowFunctionExpression, Expression, FunctionBody, Program};
 use oxc_ast::AstBuilder;
 use oxc_ast_visit::{walk_mut, VisitMut};
 use oxc_parser::Parser;
@@ -68,6 +68,18 @@ struct Outer<'a, 'c> {
 }
 
 impl<'a> VisitMut<'a> for Outer<'a, '_> {
+    fn visit_arrow_function_expression(&mut self, it: &mut ArrowFunctionExpression<'a>) {
+        // Arrow functions with concise expression bodies (`() => expr`) can't safely
+        // host an injected dispatch-table declaration without rewriting the implicit
+        // return. Skip them entirely; the parent function body will pick up any
+        // surrounding ops. Block-form arrow bodies (`() => { ... }`) flow through the
+        // normal visit_function_body path below.
+        if it.expression {
+            return;
+        }
+        walk_mut::walk_arrow_function_expression(self, it);
+    }
+
     fn visit_function_body(&mut self, it: &mut FunctionBody<'a>) {
         // First descend so nested function bodies are processed independently.
         walk_mut::walk_function_body(self, it);

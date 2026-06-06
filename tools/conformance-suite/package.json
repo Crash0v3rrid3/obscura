@@ -1,0 +1,13 @@
+{
+  "name": "rust-javascript-obfuscator-conformance",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Conformance suite: exercises the full upstream javascript-obfuscator API surface against our napi addon.",
+  "type": "module",
+  "scripts": {
+    "test": "node run.js"
+  },
+  "dependencies": {
+    "javascript-obfuscator": "4.1.1"
+  }
+}

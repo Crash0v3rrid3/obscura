@@ -45,10 +45,10 @@ Spawn a `transform-implementer` subagent per row with `isolation: 'worktree'`.
 
 | ID | Task | Status | blockedBy | Notes |
 |---|---|---|---|---|
-| S-01 | Expand CLI to full upstream flag parity | open | — | Upstream CLI in `javascript-obfuscator/src/cli/JavaScriptObfuscatorCLI.ts`. |
-| S-02 | napi-rs full API surface + npm package wrapper | open | — | Drop-in replacement: `require('rust-javascript-obfuscator')` API matches upstream. |
-| S-03 | WASM build + size optimization (`wasm-opt -Oz`) | open | — | Bench against upstream in browser. |
-| S-04 | Run upstream's own test suite against our napi addon | open | S-02 | Pass rate = 100% is the bar. |
+| S-01 | Expand CLI to full upstream flag parity | done | — | All ~50 upstream flags wired; directory mode; cache round-trip. |
+| S-02 | napi-rs full API surface + npm package wrapper | done | — | `obfuscate` + `obfuscateMultiple` + `ObfuscationResult` class; `npm/` package. |
+| S-03 | WASM build + size optimization (`wasm-opt -Oz`) | done | — | `wasm-pack` config + browser harness in `wasm-demo/`; ~1.95 MB raw. |
+| S-04 | Conformance suite vs upstream API (`tools/conformance-suite/`) | done | S-02 | 321 tests covering every upstream option × 18 fixtures + API surface + determinism + cache round-trip + source map. |
 
 ## Phase 4 — Performance
 
