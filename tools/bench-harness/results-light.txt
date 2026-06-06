@@ -1,7 +1,1 @@
-axios.min.js                              51.0K         18.9ms       1746.7ms      92.4x
-d3.min.js                                273.2K        209.3ms      14214.6ms      67.9x
-jquery.min.js                             85.5K         23.9ms       1480.4ms      62.1x
-lodash.min.js                             71.3K         34.4ms       1436.3ms      41.7x
-moment.min.js                             57.5K         18.8ms       1477.5ms      78.6x
-react.production.min.js                   10.5K         13.8ms        659.9ms      47.9x
-vue.global.prod.min.js                   141.0K         44.9ms       3479.8ms      77.5x
+axios.min.js                              51.0K         17.4ms       1456.0ms      83.5x
