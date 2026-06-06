@@ -235,6 +235,37 @@ fn directory_exclude_filters_files() {
 }
 
 #[test]
+fn directory_input_parallel_processes_many_files() {
+    // Exercises the rayon-parallel directory path: 10 small files, no cache path
+    // (so we take the parallel branch), assert every output exists and is non-empty.
+    let dir = TempDir::new().expect("tempdir");
+    let src_root = dir.path().join("src");
+    fs::create_dir_all(&src_root).expect("mkdir");
+    let mut names = Vec::new();
+    for i in 0..10 {
+        let name = format!("f{i}.js");
+        fs::write(
+            src_root.join(&name),
+            format!("var x{i} = 'parallel-marker-{i}';\nconsole.log(x{i});\n"),
+        )
+        .expect("write fixture");
+        names.push(name);
+    }
+
+    let out_root = dir.path().join("out");
+    bin().arg(&src_root).arg("--output").arg(&out_root).arg("--seed").arg("1").assert().success();
+
+    for name in &names {
+        let out = out_root.join(name);
+        assert!(out.exists(), "missing output {}", out.display());
+        let body = fs::read_to_string(&out).expect("read output");
+        assert!(!body.is_empty(), "empty output for {name}");
+        // String-array on (default) renames identifiers; expect the `_0x` marker.
+        assert!(body.contains("_0x"), "expected obfuscated identifier marker in {name}: {body}");
+    }
+}
+
+#[test]
 fn identifier_names_cache_round_trips() {
     let dir = TempDir::new().expect("tempdir");
     let input = write_sample(&dir, "in.js", SAMPLE);

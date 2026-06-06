@@ -24,6 +24,7 @@ use obfuscator_core::options::{
     StringArrayEncoding, StringArrayIndexesType, StringArrayWrappersType, Target,
 };
 use obfuscator_core::{obfuscate, ObfuscatorOptions};
+use rayon::prelude::*;
 use walkdir::WalkDir;
 
 /// Drop-in replacement for upstream's `javascript-obfuscator` CLI.
@@ -559,26 +560,54 @@ fn main() -> Result<()> {
             .collect();
         entries.sort_by(|a, b| a.path().cmp(b.path()));
 
-        let mut processed = 0usize;
-        for entry in entries {
-            let p = entry.path();
-            if excluded(p, &exclude_patterns) {
-                continue;
-            }
-            let rel = p.strip_prefix(&input).unwrap_or(p);
-            let dest = out_root.join(rel);
-            // Refresh options with latest cache so renames stay consistent across files.
-            let mut per_file = options.clone();
-            per_file.identifier_names_cache.clone_from(&final_cache);
-            let updated = run_one(p, &dest, &per_file)?;
-            merge_cache(&mut final_cache, updated);
-            processed += 1;
-            if options.log {
-                eprintln!("obfuscated {}", p.display());
-            }
-        }
-        if processed == 0 {
+        // Build the filtered work list (post-exclude).
+        let work: Vec<PathBuf> = entries
+            .into_iter()
+            .map(|e| e.into_path())
+            .filter(|p| !excluded(p, &exclude_patterns))
+            .collect();
+
+        if work.is_empty() {
             eprintln!("warning: no .js files found under {}", input.display());
+        } else if cli.identifier_names_cache_path.is_some() {
+            // Cache strategy (b): when a cross-file identifier-names cache path is
+            // configured we keep this loop sequential so each file sees the
+            // accumulated cache from prior files. This preserves stable renames
+            // across the tree.
+            for p in &work {
+                let rel = p.strip_prefix(&input).unwrap_or(p);
+                let dest = out_root.join(rel);
+                let mut per_file = options.clone();
+                per_file.identifier_names_cache.clone_from(&final_cache);
+                let updated = run_one(p, &dest, &per_file)?;
+                merge_cache(&mut final_cache, updated);
+                if options.log {
+                    eprintln!("obfuscated {}", p.display());
+                }
+            }
+        } else {
+            // Parallel path: no cross-file cache requested. Each file gets its own
+            // clone of `options` (deterministic per (source, options, seed)) and
+            // runs on the rayon thread pool. Errors are collected and the first
+            // one is surfaced; per-file caches are merged after the parallel pass.
+            let log = options.log;
+            let updates: Vec<Result<Option<serde_json::Value>>> = work
+                .par_iter()
+                .map(|p| {
+                    let rel = p.strip_prefix(&input).unwrap_or(p);
+                    let dest = out_root.join(rel);
+                    let per_file = options.clone();
+                    let res = run_one(p, &dest, &per_file);
+                    if log && res.is_ok() {
+                        eprintln!("obfuscated {}", p.display());
+                    }
+                    res
+                })
+                .collect();
+            for update in updates {
+                let updated = update?;
+                merge_cache(&mut final_cache, updated);
+            }
         }
     } else {
         // Single-file or stdin mode.

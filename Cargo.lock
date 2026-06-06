@@ -635,6 +635,7 @@ dependencies = [
  "glob",
  "obfuscator-core",
  "predicates",
+ "rayon",
  "serde_json",
  "tempfile",
  "walkdir",
