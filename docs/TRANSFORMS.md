@@ -8,7 +8,7 @@ Status: `❌` not started · `🚧` in progress · `✅` implemented & parity-ve
 |---|---|---|---|---|---|
 | 1 | Numbers to expressions | ✅ | `numbersToExpressions` | `transforms/numbers_to_expressions.rs` | `converting-transformers/NumberToNumericalExpressionTransformer.ts` |
 | 2 | Split strings | ✅ | `splitStrings`, `splitStringsChunkLength` | `transforms/split_strings.rs` | `converting-transformers/SplitStringTransformer.ts` |
-| 3 | Transform object keys | ❌ | `transformObjectKeys` | `transforms/transform_object_keys.rs` | `converting-transformers/ObjectExpressionKeysTransformer.ts` |
+| 3 | Transform object keys | ✅⁴ | `transformObjectKeys` | `transforms/transform_object_keys.rs` | `converting-transformers/ObjectExpressionKeysTransformer.ts` |
 | 4 | Identifier renaming | ✅² | `identifierNamesGenerator`, `renameGlobals`, `identifiersDictionary`, `identifiersPrefix`, `identifierNamesCache`, `reservedNames` | `transforms/rename_identifiers.rs` | `rename-identifiers-transformers/ScopeIdentifiersTransformer.ts` |
 | 5 | Control flow flattening | ❌ | `controlFlowFlattening`, `controlFlowFlatteningThreshold` | `transforms/control_flow_flattening.rs` | `control-flow-transformers/ControlFlowTransformer.ts` |
 | 6 | Dead code injection | ❌ | `deadCodeInjection`, `deadCodeInjectionThreshold` | `transforms/dead_code_injection.rs` | `dead-code-injection-transformers/DeadCodeInjectionTransformer.ts` |
@@ -35,6 +35,11 @@ generators, `renameGlobals`, exact-match `reservedNames`, `identifiersPrefix`,
 and writes the `identifierNamesCache`. Property renaming (safe mode) ships in
 `transforms/rename_properties.rs`. `renamePropertiesMode=unsafe` and
 `ignoreImports` are scoped for a follow-up.
+
+⁴ Transform-object-keys v1 rewrites every non-computed `{key: value}` pair to its
+computed form `{['key']: value}`. The key strings then flow into the string-array
+extraction pipeline. Upstream additionally splits the object literal into multiple
+statements; that statement-level rewrite is scoped for a follow-up.
 
 ³ String-array v1 ships extraction + dedup + a wrapper function. Rotation,
 shuffle, encoding (base64/rc4), wrappers-count, calls-transform, and

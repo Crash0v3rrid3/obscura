@@ -27,6 +27,7 @@ pub mod self_defending;
 pub mod split_strings;
 pub mod string_array;
 pub mod template;
+pub mod transform_object_keys;
 
 /// A single pass over the AST.
 pub trait TransformStage: Send + Sync {
@@ -54,6 +55,7 @@ pub fn registry() -> Vec<Box<dyn TransformStage>> {
         // === Converting passes ===
         Box::new(numbers_to_expressions::NumbersToExpressionsTransform),
         Box::new(split_strings::SplitStringsTransform),
+        Box::new(transform_object_keys::TransformObjectKeysTransform),
         // === Renaming (must run before string-array so the renamed identifiers go
         // through string-array extraction with their final names) ===
         Box::new(rename_identifiers::RenameIdentifiersTransform),
