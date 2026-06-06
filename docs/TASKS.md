@@ -18,26 +18,28 @@ Spawn a `transform-implementer` subagent per row with `isolation: 'worktree'`.
 
 | ID | Transform | Status | blockedBy | Owner |
 |---|---|---|---|---|
-| T-01 | Numbers to expressions | open | P1-01 | — |
-| T-02 | Split strings | open | P1-01 | — |
-| T-03 | Transform object keys | open | P1-01 | — |
-| T-04 | Identifier renaming | open | P1-01 | — |
-| T-05 | Control flow flattening | open | T-04 | Must run after renaming. |
+| T-01 | Numbers to expressions | done | P1-01 | shipped |
+| T-02 | Split strings | done | P1-01 | shipped |
+| T-03 | Transform object keys | open | P1-01 | needs statement-level mutation |
+| T-04 | Identifier renaming | done | P1-01 | hex/mangled/dictionary shipped; rename-properties pending |
+| T-05 | Control flow flattening | open | T-04 | Must run after renaming. High complexity. |
 | T-06 | Dead code injection | open | T-05 | Must run after CFF. |
-| T-07 | String array (extraction) | open | T-04 | — |
-| T-08 | String array rotation | open | T-07 | — |
-| T-09 | String array shuffle | open | T-07 | — |
-| T-10 | String array index shift | open | T-07 | — |
+| T-07 | String array (extraction) | done | T-04 | shipped |
+| T-08 | String array rotation | done | T-07 | shipped |
+| T-09 | String array shuffle | done | T-07 | shipped |
+| T-10 | String array index shift | done | T-07 | shipped |
 | T-11 | String array calls transform | open | T-07 | — |
-| T-12 | String array encoding (base64/rc4) | open | T-07 | — |
+| T-12 | String array encoding (base64/rc4) | done | T-07 | shipped |
 | T-13 | String array wrappers | open | T-07 | — |
-| T-14 | Self-defending | open | — | Helper injection; order-late. |
-| T-15 | Debug protection | open | — | Helper injection; order-late. |
-| T-16 | Disable console output | open | — | Helper injection; order-late. |
-| T-17 | Domain lock | open | — | Helper injection; order-late. |
-| T-18 | Unicode escape sequence | open | — | Codegen-time finalizer. |
-| T-19 | Source map (real impl) | open | P1-03 | — |
-| T-20 | Identifier names cache (multi-file persistence) | open | T-04 | — |
+| T-14 | Self-defending | done | — | shipped (helper template not yet re-obfuscated) |
+| T-15 | Debug protection | done | — | shipped (helper template not yet re-obfuscated) |
+| T-16 | Disable console output | done | — | shipped (helper template not yet re-obfuscated) |
+| T-17 | Domain lock | done | — | shipped (helper template not yet re-obfuscated) |
+| T-18 | Unicode escape sequence | open | — | needs custom codegen control |
+| T-19 | Source map | done | P1-03 | inline + separate modes wired through oxc_codegen |
+| T-20 | Identifier names cache (multi-file persistence) | done | T-04 | read + write round-trip |
+| T-21 | Rename properties (safe mode) | open | T-04 | extends rename pass to PropertyKey |
+| T-22 | Re-obfuscate helper templates | open | T-04, T-07 | run rename + string-array over injected helpers |
 
 ## Phase 3 — Surfaces (parallel; one agent per row)
 
