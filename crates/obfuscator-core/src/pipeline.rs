@@ -31,7 +31,14 @@ pub struct ObfuscationOutput {
 pub fn obfuscate(source: &str, options: ObfuscatorOptions) -> Result<ObfuscationOutput> {
     options.validate()?;
 
-    let allocator = Allocator::default();
+    // Pre-size the arena: oxc AST nodes are typically 5–10× the source byte count, so
+    // start with capacity proportional to input size. This avoids the small-default
+    // chunk grow-and-reallocate cycle on the parse hot path. Floor at 64 KiB for tiny
+    // inputs; cap at 64 MiB to bound pathological pre-allocation.
+    const ARENA_MIN: usize = 64 * 1024;
+    const ARENA_MAX: usize = 64 * 1024 * 1024;
+    let arena_capacity = source.len().saturating_mul(8).max(ARENA_MIN).min(ARENA_MAX);
+    let allocator = Allocator::with_capacity(arena_capacity);
     let source_type = SourceType::default(); // ESM, JS — matches upstream Acorn default
     let parse_result = Parser::new(&allocator, source, source_type).parse();
 
@@ -100,9 +107,16 @@ pub fn obfuscate(source: &str, options: ObfuscatorOptions) -> Result<Obfuscation
     if want_source_map && ctx.options.source_map_mode == crate::options::SourceMapMode::Inline {
         if let Some(map_json) = &source_map {
             use base64::Engine as _;
-            let b64 = base64::engine::general_purpose::STANDARD.encode(map_json.as_bytes());
-            use std::fmt::Write as _;
-            let _ = write!(code, "\n//# sourceMappingURL=data:application/json;base64,{b64}\n");
+            // Base64 output length is exactly known: 4 * ceil(n / 3). Pre-size the
+            // String to avoid the realloc cycle inside `encode_string`.
+            let b64_len = map_json.len().div_ceil(3) * 4;
+            let mut b64 = String::with_capacity(b64_len);
+            base64::engine::general_purpose::STANDARD.encode_string(map_json.as_bytes(), &mut b64);
+            // Header + trailing newline are 49 bytes; reserve a touch more for safety.
+            code.reserve(b64.len() + 64);
+            code.push_str("\n//# sourceMappingURL=data:application/json;base64,");
+            code.push_str(&b64);
+            code.push('\n');
         }
     }
 
