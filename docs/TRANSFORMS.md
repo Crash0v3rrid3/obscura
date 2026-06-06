@@ -12,7 +12,7 @@ Status: `❌` not started · `🚧` in progress · `✅` implemented & parity-ve
 | 4 | Identifier renaming | ✅² | `identifierNamesGenerator`, `renameGlobals`, `identifiersDictionary`, `identifiersPrefix`, `identifierNamesCache`, `reservedNames` | `transforms/rename_identifiers.rs` | `rename-identifiers-transformers/ScopeIdentifiersTransformer.ts` |
 | 5 | Control flow flattening | ❌ | `controlFlowFlattening`, `controlFlowFlatteningThreshold` | `transforms/control_flow_flattening.rs` | `control-flow-transformers/ControlFlowTransformer.ts` |
 | 6 | Dead code injection | ❌ | `deadCodeInjection`, `deadCodeInjectionThreshold` | `transforms/dead_code_injection.rs` | `dead-code-injection-transformers/DeadCodeInjectionTransformer.ts` |
-| 7 | String array (extraction) | ❌ | `stringArray`, `stringArrayThreshold`, `reservedStrings`, `forceTransformStrings` | `transforms/string_array.rs` | `string-array-transformers/StringArrayTransformer.ts` |
+| 7 | String array (extraction) | ✅³ | `stringArray`, `reservedStrings` | `transforms/string_array.rs` | `string-array-transformers/StringArrayTransformer.ts` |
 | 8 | String array rotation | ❌ | `stringArrayRotate` | `transforms/string_array_rotate.rs` | `string-array-transformers/StringArrayRotateFunctionTransformer.ts` |
 | 9 | String array shuffle | ❌ | `stringArrayShuffle` | `transforms/string_array_shuffle.rs` | (within rotate transformer) |
 | 10 | String array index shift | ❌ | `stringArrayIndexShift` | `transforms/string_array_index_shift.rs` | `string-array-transformers/StringArrayCallsWrapperTransformer.ts` |
@@ -34,6 +34,14 @@ upstream. The behavior is identical today.
 generators, `renameGlobals`, exact-match `reservedNames`, `identifiersPrefix`,
 and writes the `identifierNamesCache`. Property renaming (`renameProperties`,
 `renamePropertiesMode`) and `ignoreImports` are scoped for a follow-up.
+
+³ String-array v1 ships extraction + dedup + a wrapper function. Rotation,
+shuffle, encoding (base64/rc4), wrappers-count, calls-transform, and
+index-shift are tracked as separate transforms (T-08…T-13). The basic
+extraction already accounts for the majority of upstream's visual
+obfuscation; the remaining sub-transforms layer additional defenses on top.
+`stringArrayThreshold` gating is currently uniform-on; per-string sampling
+arrives with the rotation transform that shares the RNG.
 | 19 | Unicode escape sequence | ❌ | `unicodeEscapeSequence` | `transforms/unicode_escape.rs` | `finalizing-transformers/EscapeSequenceTransformer.ts` |
 | 20 | Source map | ❌ | `sourceMap`, `sourceMapBaseUrl`, `sourceMapFileName`, `sourceMapMode`, `sourceMapSourcesMode` | (cross-cutting, in `pipeline.rs`) | `source-map/` |
 | 21 | Identifier names cache | ❌ | `identifierNamesCache` | (within rename_identifiers) | `options/normalizer-rules/IdentifierNamesCacheRule.ts` |

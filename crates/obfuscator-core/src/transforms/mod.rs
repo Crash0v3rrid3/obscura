@@ -24,6 +24,7 @@ pub mod numbers_to_expressions;
 pub mod rename_identifiers;
 pub mod self_defending;
 pub mod split_strings;
+pub mod string_array;
 pub mod template;
 
 /// A single pass over the AST.
@@ -55,6 +56,8 @@ pub fn registry() -> Vec<Box<dyn TransformStage>> {
         // === Renaming (must run before string-array so the renamed identifiers go
         // through string-array extraction with their final names) ===
         Box::new(rename_identifiers::RenameIdentifiersTransform),
+        // === String array (extracts string literals into a top-level table) ===
+        Box::new(string_array::StringArrayTransform),
         // === Helper injection (runs last; insertion order matters — last-inserted ends
         // up first in the output, so debug-protection wraps everything else) ===
         Box::new(disable_console_output::DisableConsoleOutputTransform),
