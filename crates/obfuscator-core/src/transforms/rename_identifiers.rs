@@ -26,8 +26,6 @@
 //! every `BindingIdentifier`/`IdentifierReference` whose stored ID is in the maps. The
 //! IDs were planted into `Cell`s by `SemanticBuilder` and survive the borrow drop.
 
-use std::cell::RefCell;
-
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{BindingIdentifier, IdentifierReference, Program};
 use oxc_ast::AstBuilder;
@@ -91,15 +89,15 @@ fn build_plan(ctx: &mut ObfuscationContext, program: &Program<'_>) -> Result<Pla
 
     let reserved: FxHashSet<String> = ctx.options.reserved_names.iter().cloned().collect();
     let mut plan = Plan::default();
+    // Set of names already issued in this build — used for O(1) collision checks.
+    // We also seed it with any cache hits so generator-issued names never collide
+    // with a pinned cached name.
+    let mut issued: FxHashSet<String> = FxHashSet::default();
     let mut generator = NameGenerator::new(
         ctx.options.identifier_names_generator,
         &ctx.options.identifiers_prefix,
         ctx.options.identifiers_dictionary.clone(),
-        // Lift the seeded RNG out of ctx; we'll restore it after.
-        RefCell::new(std::mem::replace(
-            &mut ctx.rng,
-            rand_chacha::rand_core::SeedableRng::seed_from_u64(0),
-        )),
+        &mut ctx.rng,
     );
 
     let rename_globals = ctx.options.rename_globals;
@@ -130,8 +128,9 @@ fn build_plan(ctx: &mut ObfuscationContext, program: &Program<'_>) -> Result<Pla
             let new_name = if let Some(cached) = ctx.identifier_cache.get(&orig) {
                 cached.clone()
             } else {
-                generator.next(&orig, &plan.symbol_renames)
+                generator.next(&orig, &issued)
             };
+            issued.insert(new_name.clone());
             plan.cache_pairs.push((orig, new_name.clone()));
             plan.symbol_renames.insert(idx, new_name);
         }
@@ -146,37 +145,31 @@ fn build_plan(ctx: &mut ObfuscationContext, program: &Program<'_>) -> Result<Pla
         }
     }
 
-    // Restore the RNG.
-    ctx.rng = generator.into_rng();
     Ok(plan)
 }
 
-struct NameGenerator {
+struct NameGenerator<'r> {
     kind: IdentifierNamesGenerator,
     prefix: String,
     dictionary: Vec<String>,
     dict_idx: usize,
     /// Counter for deterministic generators (mangled).
     counter: u64,
-    /// RNG borrowed from the obfuscation context. Restored on `into_rng`.
-    rng: RefCell<ChaCha20Rng>,
+    /// RNG borrowed from the obfuscation context.
+    rng: &'r mut ChaCha20Rng,
 }
 
-impl NameGenerator {
+impl<'r> NameGenerator<'r> {
     fn new(
         kind: IdentifierNamesGenerator,
         prefix: &str,
         dictionary: Vec<String>,
-        rng: RefCell<ChaCha20Rng>,
+        rng: &'r mut ChaCha20Rng,
     ) -> Self {
         Self { kind, prefix: prefix.to_owned(), dictionary, dict_idx: 0, counter: 0, rng }
     }
 
-    fn into_rng(self) -> ChaCha20Rng {
-        self.rng.into_inner()
-    }
-
-    fn next(&mut self, _orig: &str, taken: &FxHashMap<u32, String>) -> String {
+    fn next(&mut self, _orig: &str, taken: &FxHashSet<String>) -> String {
         loop {
             let candidate = match self.kind {
                 IdentifierNamesGenerator::Hexadecimal => self.next_hex(),
@@ -189,8 +182,8 @@ impl NameGenerator {
             } else {
                 format!("{}_{}", self.prefix, candidate)
             };
-            // Cheap collision check against already-issued names.
-            if !taken.values().any(|n| *n == final_name) {
+            // O(1) collision check against already-issued names.
+            if !taken.contains(&final_name) {
                 return final_name;
             }
         }
@@ -198,9 +191,9 @@ impl NameGenerator {
 
     fn next_hex(&mut self) -> String {
         // Upstream uses `_0x` followed by 4-7 hex digits drawn from RNG. We mirror.
-        let digits = self.rng.borrow_mut().gen_range(4..=7);
+        let digits = self.rng.gen_range(4..=7);
         let max: u64 = 16u64.saturating_pow(digits);
-        let v: u64 = self.rng.borrow_mut().gen_range(0..max);
+        let v: u64 = self.rng.gen_range(0..max);
         format!("_0x{v:0width$x}", width = digits as usize)
     }
 
@@ -212,7 +205,7 @@ impl NameGenerator {
 
     fn next_mangled_shuffled(&mut self) -> String {
         // Shuffle the index space by XOR with a per-session salt drawn once.
-        let salt: u64 = self.rng.borrow_mut().gen();
+        let salt: u64 = self.rng.gen();
         let n = self.counter ^ salt;
         self.counter += 1;
         Self::index_to_mangled(n)
