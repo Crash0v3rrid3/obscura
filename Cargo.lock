@@ -626,14 +626,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "obfuscator-cli"
+name = "obscura-cli"
 version = "0.1.0"
 dependencies = [
  "anyhow",
  "assert_cmd",
  "clap",
  "glob",
- "obfuscator-core",
+ "obscura-core",
  "predicates",
  "rayon",
  "serde_json",
@@ -642,7 +642,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "obfuscator-core"
+name = "obscura-core"
 version = "0.1.0"
 dependencies = [
  "base64",
@@ -672,22 +672,22 @@ dependencies = [
 ]
 
 [[package]]
-name = "obfuscator-napi"
+name = "obscura-napi"
 version = "0.1.0"
 dependencies = [
  "napi",
  "napi-build",
  "napi-derive",
- "obfuscator-core",
+ "obscura-core",
  "serde_json",
 ]
 
 [[package]]
-name = "obfuscator-wasm"
+name = "obscura-wasm"
 version = "0.1.0"
 dependencies = [
  "console_error_panic_hook",
- "obfuscator-core",
+ "obscura-core",
  "serde",
  "serde-wasm-bindgen",
  "serde_json",

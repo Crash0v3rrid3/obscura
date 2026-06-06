@@ -1,13 +1,13 @@
-# rust-javascript-obfuscator
+# obscura
 
 A Rust port of [javascript-obfuscator](https://github.com/javascript-obfuscator/javascript-obfuscator), targeting **100% feature parity** and **10–100× speedup**.
 
 Built on the [oxc](https://oxc.rs/) JavaScript toolchain. Ships as:
 
-- A Rust library crate (`obfuscator-core`)
-- A CLI binary (`obfuscator-cli`) — drop-in replacement for upstream's CLI
-- A Node.js native addon (`obfuscator-napi`) via [napi-rs](https://napi.rs/) — drop-in replacement for the npm package
-- A WebAssembly build (`obfuscator-wasm`)
+- A Rust library crate (`obscura-core`)
+- A CLI binary (`obscura`) — drop-in replacement for upstream's CLI
+- A Node.js native addon (`obscura-napi`) via [napi-rs](https://napi.rs/) — drop-in replacement for the npm package
+- A WebAssembly build (`obscura-wasm`)
 
 ## Status
 
@@ -18,23 +18,23 @@ In development. See [`docs/AGENT_ONBOARDING.md`](docs/AGENT_ONBOARDING.md) if yo
 Install the CLI:
 
 ```bash
-cargo install --path crates/obfuscator-cli
+cargo install --path crates/obscura
 ```
 
 ### Single file
 
 ```bash
-obfuscator-cli input.js --output out.js
+obscura input.js --output out.js
 # stdin → stdout
-cat input.js | obfuscator-cli - --output -
+cat input.js | obscura - --output -
 # defaults to <stem>-obfuscated.js next to the input
-obfuscator-cli input.js
+obscura input.js
 ```
 
 ### Directory mode
 
 ```bash
-obfuscator-cli ./src --output ./dist \
+obscura ./src --output ./dist \
     --exclude '**/vendor/**' --exclude '**/*.min.js'
 ```
 
@@ -45,14 +45,14 @@ cache is shared across files for stable cross-file renames.
 
 ### Options
 
-`obfuscator-cli` accepts the full upstream `javascript-obfuscator` flag set.
+`obscura` accepts the full upstream `javascript-obfuscator` flag set.
 JSON config is loaded with `--config <path>`; any flags you pass on the command
 line override values from the config file. Boolean flags accept both `--foo`
 and `--no-foo`; multi-value flags (`--domain-lock`, `--reserved-names`,
 `--string-array-encoding`, …) accept space- or comma-separated values.
 
 ```bash
-obfuscator-cli input.js \
+obscura input.js \
     --config opts.json \
     --output out.js \
     --seed 42 \
@@ -65,7 +65,7 @@ obfuscator-cli input.js \
 
 With `--source-map --source-map-mode separate` the sidecar `.map` file is
 written next to the output. `inline` embeds the map as a data URI in the
-output JS. Run `obfuscator-cli --help` for the full flag listing.
+output JS. Run `obscura --help` for the full flag listing.
 
 ## Repo layout
 

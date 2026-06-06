@@ -1,0 +1,24 @@
+[package]
+name = "obscura-napi"
+description = "Node.js native addon — drop-in replacement for the javascript-obfuscator npm package."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+obscura-core = { workspace = true }
+napi            = { version = "2", default-features = false, features = ["napi4", "serde-json"] }
+napi-derive     = "2"
+serde_json      = { workspace = true }
+
+[build-dependencies]
+napi-build = "2"
+
+[lints.rust]
+unsafe_code = "allow"  # napi bindings require some unsafe; keep contained.

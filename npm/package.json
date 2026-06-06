@@ -1,5 +1,5 @@
 {
-  "name": "rust-javascript-obfuscator",
+  "name": "obscura",
   "version": "0.1.0",
   "description": "Rust-powered drop-in replacement for javascript-obfuscator.",
   "main": "index.js",
@@ -7,7 +7,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/javascript-obfuscator/rust-javascript-obfuscator"
+    "url": "https://github.com/javascript-obfuscator/obscura"
   },
   "files": [
     "index.js",
@@ -16,7 +16,7 @@
     "*.node"
   ],
   "napi": {
-    "name": "obfuscator",
+    "name": "obscura",
     "triples": {
       "defaults": true,
       "additional": [
@@ -29,8 +29,8 @@
     }
   },
   "scripts": {
-    "build": "napi build --platform --release --cargo-cwd ../crates/obfuscator-napi",
-    "build:debug": "napi build --platform --cargo-cwd ../crates/obfuscator-napi",
+    "build": "napi build --platform --release --cargo-cwd ../crates/obscura-napi",
+    "build:debug": "napi build --platform --cargo-cwd ../crates/obscura-napi",
     "test": "node test/smoke.test.js"
   },
   "devDependencies": {

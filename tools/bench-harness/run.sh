@@ -16,8 +16,8 @@ case "$PRESET" in
 esac
 
 echo "Building release binary…"
-"$HOME/.cargo/bin/cargo" build --release -p obfuscator-cli --quiet --manifest-path "$ROOT/Cargo.toml"
-CLI="$ROOT/target/release/obfuscator-cli"
+"$HOME/.cargo/bin/cargo" build --release -p obscura-cli --quiet --manifest-path "$ROOT/Cargo.toml"
+CLI="$ROOT/target/release/obscura-cli"
 
 # Match the upstream preset to a CLI config JSON.
 case "$PRESET" in

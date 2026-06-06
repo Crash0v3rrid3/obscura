@@ -57,7 +57,7 @@ Upstream may have shipped a new release. Pin the version in `tools/parity-harnes
 
 ```bash
 node tools/parity-harness/generate.js --fixture fixtures/corpus/<name>/<file>.js --options '{"seed":1,"stringArray":true}' --out /tmp/upstream.js
-cargo run -p obfuscator-cli -- fixtures/corpus/<name>/<file>.js -o /tmp/ours.js --seed 1
+cargo run -p obscura -- fixtures/corpus/<name>/<file>.js -o /tmp/ours.js --seed 1
 diff /tmp/upstream.js /tmp/ours.js | head -50
 ```
 

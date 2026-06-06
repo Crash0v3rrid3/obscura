@@ -4,11 +4,11 @@ We track per-transform performance against upstream. Regressions block PRs.
 
 ## Adding a bench
 
-`crates/obfuscator-core/benches/<name>.rs`:
+`crates/obscura-core/benches/<name>.rs`:
 
 ```rust
 use criterion::{black_box, criterion_group, criterion_main, Criterion};
-use obfuscator_core::{obfuscate, ObfuscatorOptions};
+use obscura_core::{obfuscate, ObfuscatorOptions};
 
 fn bench(c: &mut Criterion) {
     let input = include_str!("../../../fixtures/corpus/<name>/realistic.js");
@@ -40,7 +40,7 @@ criterion = { version = "0.5", features = ["html_reports"] }
 ## Running
 
 ```bash
-cargo bench -p obfuscator-core --bench <name>
+cargo bench -p obscura-core --bench <name>
 ```
 
 Reports land in `target/criterion/<name>/report/index.html`.

@@ -1,8 +1,8 @@
-// TypeScript declarations for `rust-javascript-obfuscator`.
+// TypeScript declarations for `obscura`.
 //
 // The `Options` interface mirrors upstream `javascript-obfuscator`'s `TInputOptions`,
 // matching the camelCase serde representation of `ObfuscatorOptions` in
-// `crates/obfuscator-core/src/options.rs`.
+// `crates/obscura-core/src/options.rs`.
 
 export type Target = 'browser' | 'browser-no-eval' | 'node';
 

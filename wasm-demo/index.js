@@ -1,10 +1,10 @@
 // Minimal browser harness for the wasm build.
 //
 // Expects the `wasm-pack build --target web` output to be available at
-// ../crates/obfuscator-wasm/pkg/. The build script lives at
-// `crates/obfuscator-wasm/build-wasm.sh`.
+// ../crates/obscura-wasm/pkg/. The build script lives at
+// `crates/obscura-wasm/build-wasm.sh`.
 
-import init, { obfuscate } from "../crates/obfuscator-wasm/pkg/obfuscator_wasm.js";
+import init, { obfuscate } from "../crates/obscura-wasm/pkg/obscura_wasm.js";
 
 const $ = (id) => document.getElementById(id);
 const sourceEl = $("source");

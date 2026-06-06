@@ -1,5 +1,5 @@
 {
-  "name": "rust-javascript-obfuscator-parity-harness",
+  "name": "obscura-parity-harness",
   "version": "0.1.0",
   "private": true,
   "description": "Runs upstream javascript-obfuscator and emits golden outputs for parity diffing.",

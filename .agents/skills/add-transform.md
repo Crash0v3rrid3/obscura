@@ -14,7 +14,7 @@ Paste the relevant TypeScript into your PR description for reviewers.
 
 ## 1. Add options
 
-If the transform introduces new options, add them to `crates/obfuscator-core/src/options.rs`:
+If the transform introduces new options, add them to `crates/obscura-core/src/options.rs`:
 
 - camelCase field names (the struct has `#[serde(rename_all = "camelCase")]`).
 - Defaults matching upstream's `DefaultPreset`.
@@ -23,7 +23,7 @@ If the transform introduces new options, add them to `crates/obfuscator-core/src
 
 ## 2. Write the transform module
 
-Create `crates/obfuscator-core/src/transforms/<name>.rs`:
+Create `crates/obscura-core/src/transforms/<name>.rs`:
 
 ```rust
 //! <Name>Transform — port of upstream's <UpstreamName>Transformer.
@@ -68,7 +68,7 @@ Patterns:
 
 ## 3. Register the transform
 
-In `crates/obfuscator-core/src/transforms/mod.rs`, add:
+In `crates/obscura-core/src/transforms/mod.rs`, add:
 
 ```rust
 pub mod <name>;
@@ -107,10 +107,10 @@ This runs upstream `javascript-obfuscator` against each `fixtures/corpus/<name>/
 
 ## 6. Write tests
 
-`crates/obfuscator-core/tests/transform_<name>.rs`:
+`crates/obscura-core/tests/transform_<name>.rs`:
 
 ```rust
-use obfuscator_core::{obfuscate, ObfuscatorOptions};
+use obscura_core::{obfuscate, ObfuscatorOptions};
 
 #[test]
 fn trivial_case_matches_golden() {
@@ -131,7 +131,7 @@ Add a test per fixture. Use `similar` or `pretty_assertions` for readable diffs.
 ## 7. Iterate
 
 ```bash
-cargo test -p obfuscator-core --test transform_<name>
+cargo test -p obscura-core --test transform_<name>
 ```
 
 Failing? See `.agents/skills/verify-parity.md`.
@@ -140,7 +140,7 @@ Failing? See `.agents/skills/verify-parity.md`.
 
 ```bash
 # Add a criterion bench in benches/<name>.rs
-cargo bench -p obfuscator-core --bench <name>
+cargo bench -p obscura-core --bench <name>
 ```
 
 Compare against upstream via the napi shim (`tools/bench-harness/run.sh`).

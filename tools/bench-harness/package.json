@@ -1,5 +1,5 @@
 {
-  "name": "rust-javascript-obfuscator-bench-harness",
+  "name": "obscura-bench-harness",
   "version": "0.1.0",
   "private": true,
   "description": "Performance comparison between the Rust port and upstream javascript-obfuscator.",

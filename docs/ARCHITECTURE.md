@@ -3,16 +3,16 @@
 ## Crate layout
 
 ```
-obfuscator-core      Engine: parse → semantic → transforms → codegen
+obscura-core      Engine: parse → semantic → transforms → codegen
     ├─ options.rs    Full upstream option mirror (camelCase JSON-compatible)
     ├─ context.rs    Shared state: seeded RNG, identifier cache, reserved names
     ├─ pipeline.rs   Top-level driver
     ├─ transforms/   One file per transform; all impl TransformStage
     └─ error.rs      ObfuscationError; library code is no-unwrap
 
-obfuscator-cli       clap binary, flag-compatible with upstream CLI
-obfuscator-napi      napi-rs cdylib, JS API matches upstream npm package
-obfuscator-wasm      wasm-bindgen build
+obscura       clap binary, flag-compatible with upstream CLI
+obscura-napi      napi-rs cdylib, JS API matches upstream npm package
+obscura-wasm      wasm-bindgen build
 ```
 
 ## Pipeline
@@ -58,7 +58,7 @@ Each transform's module documents which step it implements and links to upstream
 ## Error handling
 
 - Library code MUST NOT `unwrap` / `expect` / `panic`. Enforced by clippy lints in each crate.
-- All fallible operations return `obfuscator_core::Result<T, ObfuscationError>`.
+- All fallible operations return `obscura_core::Result<T, ObfuscationError>`.
 - The CLI converts to `anyhow::Result` at the binary edge.
 - napi/wasm convert to their respective error types at the FFI edge.
 

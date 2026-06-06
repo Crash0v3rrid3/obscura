@@ -1,20 +1,20 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/obfuscator-core",
-    "crates/obfuscator-cli",
-    "crates/obfuscator-napi",
-    "crates/obfuscator-wasm",
+    "crates/obscura-core",
+    "crates/obscura-cli",
+    "crates/obscura-napi",
+    "crates/obscura-wasm",
 ]
-default-members = ["crates/obfuscator-core", "crates/obfuscator-cli"]
+default-members = ["crates/obscura-core", "crates/obscura-cli"]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.96"
 license = "MIT"
-repository = "https://github.com/jain240298/rust-javascript-obfuscator"
-authors = ["rust-javascript-obfuscator contributors"]
+repository = "https://github.com/jain240298/obscura"
+authors = ["obscura contributors"]
 
 [workspace.dependencies]
 # Core: oxc JavaScript toolchain (parser + AST + semantic + codegen).
@@ -31,7 +31,7 @@ oxc_syntax       = "0.134"
 oxc_sourcemap    = "7"
 
 # Internal
-obfuscator-core  = { path = "crates/obfuscator-core" }
+obscura-core  = { path = "crates/obscura-core" }
 
 # Common
 serde            = { version = "1", features = ["derive"] }

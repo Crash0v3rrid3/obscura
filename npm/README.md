@@ -1,17 +1,17 @@
-# rust-javascript-obfuscator
+# obscura
 
 A Rust-powered drop-in replacement for the [`javascript-obfuscator`](https://github.com/javascript-obfuscator/javascript-obfuscator) npm package. Same JS API, 10–100× faster.
 
 ## Install
 
 ```bash
-npm install rust-javascript-obfuscator
+npm install obscura
 ```
 
 ## Usage
 
 ```js
-const JavaScriptObfuscator = require('rust-javascript-obfuscator');
+const JavaScriptObfuscator = require('obscura');
 
 const result = JavaScriptObfuscator.obfuscate(
   `function hello(name) { console.log('Hello, ' + name); }`,
@@ -65,7 +65,7 @@ See `index.d.ts` for the full TypeScript interface. Option names mirror the upst
 
 ```bash
 # From the workspace root:
-cargo build -p obfuscator-napi --release
+cargo build -p obscura-napi --release
 
 # Or, with the napi-rs CLI (handles cross-platform packaging):
 cd npm && npm install && npm run build

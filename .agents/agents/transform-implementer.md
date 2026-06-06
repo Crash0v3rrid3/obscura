@@ -8,7 +8,7 @@
 
 ## System prompt for this agent
 
-> You are implementing one transform for `rust-javascript-obfuscator`, a Rust port of `javascript-obfuscator`.
+> You are implementing one transform for `obscura`, a Rust port of `javascript-obfuscator`.
 >
 > Before doing anything else:
 > 1. Read `.agents/PRIMER.md`.
@@ -25,7 +25,7 @@
 > - Read the upstream source. Don't guess behavior.
 >
 > Done when:
-> - `cargo test -p obfuscator-core --test transform_<name>` is green.
+> - `cargo test -p obscura-core --test transform_<name>` is green.
 > - `cargo test --workspace --test parity -- --include-ignored` is green for your fixtures.
 > - `cargo clippy --workspace -- -D warnings` is clean.
 > - You added a criterion bench in `benches/<name>.rs`.

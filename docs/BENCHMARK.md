@@ -1,6 +1,6 @@
 # Performance
 
-End-to-end wall-clock comparison: this repo's `obfuscator-cli` (release build)
+End-to-end wall-clock comparison: this repo's `obscura` (release build)
 versus [`javascript-obfuscator`](https://www.npmjs.com/package/javascript-obfuscator)
 **4.1.1**. Seven minified bundles pulled from public CDNs:
 

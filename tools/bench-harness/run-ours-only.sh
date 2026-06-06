@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Time only the Rust port against the bundled CDN corpus. For comparing different
-# revisions of `obfuscator-cli` without re-running upstream every time.
+# revisions of `obscura-cli` without re-running upstream every time.
 #
 # Usage: ./run-ours-only.sh [light|default|heavy] [output.csv]
 
@@ -28,7 +28,7 @@ JSON
     *) echo "Unknown preset: $PRESET" >&2; exit 1 ;;
 esac
 
-CLI="$ROOT/target/release/obfuscator-cli"
+CLI="$ROOT/target/release/obscura-cli"
 
 printf "preset=%s\n" "$PRESET"
 printf "%-32s %14s %14s\n" "fixture" "size" "ours (mean)"

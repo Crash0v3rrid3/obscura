@@ -1,6 +1,6 @@
 # .agents/
 
-AI-agent harness for `rust-javascript-obfuscator`. Lets future agents prime their context fast and work in parallel without conflicts.
+AI-agent harness for `obscura`. Lets future agents prime their context fast and work in parallel without conflicts.
 
 ## Read order
 

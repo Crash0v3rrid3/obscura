@@ -1,13 +1,13 @@
 # wasm-demo
 
-Browser harness for `rust-javascript-obfuscator`'s WebAssembly build.
+Browser harness for `obscura`'s WebAssembly build.
 
 ## Build the wasm package
 
 From the repo root:
 
 ```bash
-cd crates/obfuscator-wasm
+cd crates/obscura-wasm
 ./build-wasm.sh           # emits pkg/  (target=web, default)
 ./build-wasm.sh --node    # emits pkg-node/ (target=nodejs)
 ./build-wasm.sh --all     # both
@@ -40,7 +40,7 @@ npx serve .
 
 `index.html` wires a textarea, an options box (JSON matching `ObfuscatorOptions`),
 and an **Obfuscate** button. `index.js` loads the wasm module from
-`../crates/obfuscator-wasm/pkg/` and calls `obfuscate(source, optionsJson?)`,
+`../crates/obscura-wasm/pkg/` and calls `obfuscate(source, optionsJson?)`,
 rendering `result.code` into a `<pre>`.
 
 The wasm exports two functions:
@@ -49,7 +49,7 @@ The wasm exports two functions:
 - `obfuscate_to_string(source, optionsJson?) -> string`
 
 Options use the upstream camelCase schema; see
-`crates/obfuscator-core/src/options.rs` for the full list.
+`crates/obscura-core/src/options.rs` for the full list.
 
 ## Size budget
 

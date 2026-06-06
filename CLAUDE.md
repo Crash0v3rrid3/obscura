@@ -1,4 +1,4 @@
-# Project: rust-javascript-obfuscator
+# Project: obscura
 
 Rust port of [javascript-obfuscator](https://github.com/javascript-obfuscator/javascript-obfuscator). 100% feature parity target; 10–100× speed target.
 
@@ -8,7 +8,7 @@ It's the 5-minute onboarding doc — locked decisions, glossary, where things li
 
 ## Invariants (enforced by clippy + CI)
 
-- **No `unwrap`/`expect`/`panic`** in library code (`crates/obfuscator-core`, `obfuscator-napi`, `obfuscator-wasm`). Allowed only in `main.rs` and `#[cfg(test)]` blocks. Errors propagate via `obfuscator_core::Result<T, ObfuscationError>`.
+- **No `unwrap`/`expect`/`panic`** in library code (`crates/obscura-core`, `obscura-napi`, `obscura-wasm`). Allowed only in `main.rs` and `#[cfg(test)]` blocks. Errors propagate via `obscura_core::Result<T, ObfuscationError>`.
 - **Determinism.** Given `(source, options)`, output MUST be byte-identical across runs. RNG is `ChaCha20Rng` seeded from `options.seed` (or input hash when seed is 0). NEVER use `thread_rng` / `Math.random`-style nondeterminism in core.
 - **Parity bar.** Every transform's output diffs against upstream goldens in `fixtures/golden/<transform>/`. PRs that regress parity are blocked.
 - **No `unsafe` in core.** `#![forbid(unsafe_code)]` is on. napi/wasm crates may use `unsafe` strictly inside binding-generator macros.
@@ -32,7 +32,7 @@ cargo build --workspace
 
 # Test
 cargo test --workspace
-cargo test -p obfuscator-core            # core only, fast
+cargo test -p obscura-core            # core only, fast
 cargo test --workspace --test parity -- --include-ignored   # full parity suite
 
 # Lint (CI runs these)
@@ -40,19 +40,19 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
 
 # Bench
-cargo bench -p obfuscator-core
+cargo bench -p obscura-core
 ```
 
 ## Adding a transform: TL;DR
 
 Full recipe: `.agents/skills/add-transform.md`. Summary:
 
-1. Create `crates/obfuscator-core/src/transforms/<name>.rs` implementing `TransformStage`.
+1. Create `crates/obscura-core/src/transforms/<name>.rs` implementing `TransformStage`.
 2. Register it in `transforms/mod.rs` `registry()` at the correct upstream-order position.
 3. Add option fields to `options.rs` (camelCase serde rename).
 4. Add fixtures under `fixtures/corpus/<name>/` and run `node tools/parity-harness/generate.js <name>` to produce goldens.
-5. Add tests under `crates/obfuscator-core/tests/transform_<name>.rs`.
-6. `cargo test -p obfuscator-core --test transform_<name>` until green, then full parity.
+5. Add tests under `crates/obscura-core/tests/transform_<name>.rs`.
+6. `cargo test -p obscura-core --test transform_<name>` until green, then full parity.
 
 ## Pointers
 

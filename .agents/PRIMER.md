@@ -1,6 +1,6 @@
 # PRIMER — read this first
 
-You are an AI agent picking up work on `rust-javascript-obfuscator`. This page gets you productive in 5 minutes. After reading, you should be able to: pick a task, build it, test it, and ship it without grepping the repo blind.
+You are an AI agent picking up work on `obscura`. This page gets you productive in 5 minutes. After reading, you should be able to: pick a task, build it, test it, and ship it without grepping the repo blind.
 
 ## What this project is
 
@@ -40,7 +40,7 @@ Full per-transform spec: `docs/TRANSFORMS.md`.
 ## Repository map (where to find things)
 
 ```
-crates/obfuscator-core/                   The engine. ~95% of the work lives here.
+crates/obscura-core/                   The engine. ~95% of the work lives here.
     src/lib.rs                            Public API surface.
     src/options.rs                        Full upstream option mirror (camelCase serde).
     src/context.rs                        Shared mutable state (RNG, identifier cache).
@@ -49,9 +49,9 @@ crates/obfuscator-core/                   The engine. ~95% of the work lives her
     src/transforms/mod.rs                 Trait + registry (transform ordering).
     src/transforms/<name>.rs              One file per transform.
     tests/transform_<name>.rs             Per-transform integration tests.
-crates/obfuscator-cli/                    clap-based CLI. Mirrors upstream flags.
-crates/obfuscator-napi/                   napi-rs Node addon.
-crates/obfuscator-wasm/                   wasm-bindgen build.
+crates/obscura/                    clap-based CLI. Mirrors upstream flags.
+crates/obscura-napi/                   napi-rs Node addon.
+crates/obscura-wasm/                   wasm-bindgen build.
 
 fixtures/corpus/                          JS inputs (hand-picked + real-world).
 fixtures/golden/                          Upstream-generated expected outputs.
@@ -110,7 +110,7 @@ Follow the recipe in `.agents/skills/add-transform.md`. TDD: fixture + golden �
 ### 4. Verify
 
 ```bash
-cargo test -p obfuscator-core
+cargo test -p obscura-core
 cargo test --workspace --test parity -- --include-ignored
 cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all --check
@@ -136,7 +136,7 @@ Subagent definitions in `.agents/agents/`:
 
 - **Parity diff failing?** → `.agents/skills/verify-parity.md` has the debug recipe.
 - **Don't know what option does what?** → `docs/TRANSFORMS.md` cross-references each option to its upstream source file.
-- **oxc API question?** → https://docs.rs/oxc/0.134.0/ or read `crates/obfuscator-core/src/pipeline.rs` for a working example.
+- **oxc API question?** → https://docs.rs/oxc/0.134.0/ or read `crates/obscura-core/src/pipeline.rs` for a working example.
 - **Genuine blocker?** → Stop, write what you tried into the PR description, ask the user.
 
 ## Anti-patterns (don't)

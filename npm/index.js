@@ -2,7 +2,7 @@
 // `.node` binary is placed next to this file by `napi build`. For local
 // development we additionally fall back to the workspace `target/release`
 // (or `target/debug`) artifact so `node test/smoke.test.js` Just Works
-// after `cargo build -p obfuscator-napi --release`.
+// after `cargo build -p obscura-napi --release`.
 
 'use strict';
 
@@ -38,8 +38,8 @@ function loadNative() {
     if (mod) return mod;
   }
 
-  // 2. Generic name `obfuscator.node` (single-platform install).
-  const generic = path.join(here, 'obfuscator.node');
+  // 2. Generic name `obscura.node` (single-platform install).
+  const generic = path.join(here, 'obscura.node');
   if (fs.existsSync(generic)) {
     const mod = tryRequire(generic);
     if (mod) return mod;
@@ -47,10 +47,10 @@ function loadNative() {
 
   // 3. Dev fallback: workspace target dir cdylib output. Node only honors the
   // `.node` extension via `require`, so we symlink the freshly-built cdylib
-  // into a sibling `obfuscator.node` next to this file on first load.
+  // into a sibling `obscura.node` next to this file on first load.
   const ext = platform === 'darwin' ? 'dylib' : platform === 'win32' ? 'dll' : 'so';
   const prefix = platform === 'win32' ? '' : 'lib';
-  const fname = `${prefix}obfuscator_napi.${ext}`;
+  const fname = `${prefix}obscura_napi.${ext}`;
   const devCandidates = [
     path.resolve(here, '..', 'target', 'release', fname),
     path.resolve(here, '..', 'target', 'debug', fname),
@@ -60,7 +60,7 @@ function loadNative() {
       // Must copy, not symlink — Node's loader resolves symlinks before
       // extension dispatch, so a `.node` symlink to `libfoo.dylib` is loaded
       // as JS and fails with `Invalid or unexpected token`.
-      const linked = path.join(here, 'obfuscator.node');
+      const linked = path.join(here, 'obscura.node');
       try {
         if (fs.existsSync(linked) || fs.lstatSync(linked, { throwIfNoEntry: false })) {
           fs.unlinkSync(linked);
@@ -81,7 +81,7 @@ function loadNative() {
   throw new Error(
     `Failed to load native addon for ${platform}-${arch}. ` +
       `Tried: ${[...localCandidates, generic, ...devCandidates].join(', ')}. ` +
-      `Build it with \`cargo build -p obfuscator-napi --release\` or \`npm run build\`.`,
+      `Build it with \`cargo build -p obscura-napi --release\` or \`npm run build\`.`,
   );
 }
 
@@ -91,7 +91,7 @@ module.exports = {
   obfuscate: native.obfuscate,
   obfuscateMultiple: native.obfuscateMultiple,
   ObfuscationResult: native.ObfuscationResult,
-  // Default export for `import JavaScriptObfuscator from 'rust-javascript-obfuscator'`.
+  // Default export for `import JavaScriptObfuscator from 'obscura'`.
   default: native,
 };
 module.exports.default = module.exports;

@@ -1,0 +1,78 @@
+[package]
+name = "obscura-core"
+description = "Core obfuscation engine: AST transforms, options, pipeline. Rust port of javascript-obfuscator."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lib]
+name = "obscura_core"
+path = "src/lib.rs"
+
+[dependencies]
+oxc_allocator   = { workspace = true }
+oxc_ast         = { workspace = true }
+oxc_ast_visit   = { workspace = true }
+oxc_codegen     = { workspace = true }
+oxc_diagnostics = { workspace = true }
+oxc_parser      = { workspace = true }
+oxc_semantic    = { workspace = true }
+oxc_span        = { workspace = true }
+oxc_str         = { workspace = true }
+oxc_syntax      = { workspace = true }
+oxc_sourcemap   = { workspace = true }
+
+serde       = { workspace = true }
+serde_json  = { workspace = true }
+thiserror   = { workspace = true }
+rand        = { workspace = true }
+rand_chacha = { workspace = true }
+rand_seeder = { workspace = true }
+base64      = { workspace = true }
+rc4         = { workspace = true }
+indexmap    = { workspace = true }
+rustc-hash  = { workspace = true }
+rayon       = { workspace = true }
+
+[dev-dependencies]
+similar = { workspace = true }
+glob    = { workspace = true }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "warn"
+unimplemented = "warn"
+# Pedantic lints we intentionally relax:
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+must_use_candidate = "allow"
+# We mirror upstream's option struct which is a bag of bools — that's the API.
+struct_excessive_bools = "allow"
+# Heavy use of i64/u32/u64 around RNG and indexes; we audit casts at the call site.
+cast_sign_loss = "allow"
+cast_possible_truncation = "allow"
+cast_possible_wrap = "allow"
+# Numeric literal values flow through f64 (the IEEE 754 representation JavaScript uses).
+# Precision loss above 2^53 is inherent to the JS number model and is acceptable.
+cast_precision_loss = "allow"
+# AstBuilder is small/copy but generated code passes it by reference at trait-call sites.
+trivially_copy_pass_by_ref = "allow"
+# Tests/benches build the options struct field-by-field for readability.
+field_reassign_with_default = "allow"
+# Threshold comparisons in option validation use exact equality intentionally.
+float_cmp = "allow"
+# Inner fn definitions after statements are idiomatic for recursive helpers.
+items_after_statements = "allow"
+# build_prelude has many config knobs; refactoring to a struct is busywork.
+too_many_arguments = "allow"

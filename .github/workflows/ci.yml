@@ -62,7 +62,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: cargo build -p obfuscator-napi --release
+      - run: cargo build -p obscura-napi --release
       - name: Stage napi addon for npm wrapper
         run: |
           case "$(uname -s)" in
@@ -70,7 +70,7 @@ jobs:
             Linux)  ext=so ;;
             *)      ext=dll ;;
           esac
-          cp "target/release/libobfuscator_napi.$ext" "npm/obfuscator.node"
+          cp "target/release/libobscura_napi.$ext" "npm/obscura.node"
       - run: cd tools/conformance-suite && npm install
       - run: cd tools/conformance-suite && node run.js
 
