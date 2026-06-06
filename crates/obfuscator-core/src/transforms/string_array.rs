@@ -22,6 +22,7 @@
 //! Determinism: wrapper + array names are drawn from `ctx.rng` so output is reproducible
 //! given a seed.
 
+use base64::Engine as _;
 use oxc_allocator::{Allocator, Vec as ArenaVec};
 use oxc_ast::ast::{Argument, Expression, ImportDeclaration, Program, PropertyKey, StringLiteral};
 use oxc_ast::AstBuilder;
@@ -33,6 +34,7 @@ use rustc_hash::FxHashMap;
 
 use crate::context::ObfuscationContext;
 use crate::error::Result;
+use crate::options::StringArrayEncoding;
 use crate::transforms::template::inject_prelude_owned;
 use crate::transforms::TransformStage;
 
@@ -88,8 +90,20 @@ impl TransformStage for StringArrayTransform {
         };
         replacer.visit_program(program);
 
-        // Pass 4: prepend the prelude (function declaration + array literal).
-        let prelude = build_prelude(&array_name, &wrapper_name, &collector.ordered);
+        // Pass 4: choose encoding + a per-program RC4 key if needed.
+        let encoding =
+            ctx.options.string_array_encoding.first().copied().unwrap_or(StringArrayEncoding::None);
+        let rc4_key: String = if matches!(encoding, StringArrayEncoding::Rc4) {
+            let mut key_bytes = [0u8; 8];
+            ctx.rng.fill(&mut key_bytes);
+            base64::engine::general_purpose::STANDARD.encode(key_bytes)
+        } else {
+            String::new()
+        };
+
+        // Pass 5: prepend the prelude (array literal + wrapper function).
+        let prelude =
+            build_prelude(&array_name, &wrapper_name, &collector.ordered, encoding, &rc4_key);
         inject_prelude_owned(allocator, program, &prelude)?;
 
         Ok(())
@@ -99,18 +113,96 @@ impl TransformStage for StringArrayTransform {
 /// Build the JS source that declares the string array and the wrapper function. Kept as
 /// raw JS so the parser handles all escape concerns for us — we don't synthesize the array
 /// expression by hand.
-fn build_prelude(array_name: &str, wrapper_name: &str, entries: &[String]) -> String {
-    // Encode each string as a JSON string literal — JSON's escape rules are a strict subset
-    // of JS string literal rules, so the output is valid JS.
+fn build_prelude(
+    array_name: &str,
+    wrapper_name: &str,
+    entries: &[String],
+    encoding: StringArrayEncoding,
+    rc4_key_b64: &str,
+) -> String {
+    let encoded_entries: Vec<String> = match encoding {
+        StringArrayEncoding::None => entries.to_vec(),
+        StringArrayEncoding::Base64 => entries
+            .iter()
+            .map(|s| base64::engine::general_purpose::STANDARD.encode(s.as_bytes()))
+            .collect(),
+        StringArrayEncoding::Rc4 => {
+            let key = base64::engine::general_purpose::STANDARD
+                .decode(rc4_key_b64.as_bytes())
+                .unwrap_or_default();
+            entries
+                .iter()
+                .map(|s| {
+                    let cipher = rc4_encrypt(&key, s.as_bytes());
+                    base64::engine::general_purpose::STANDARD.encode(&cipher)
+                })
+                .collect()
+        }
+    };
+
     let mut body = String::from("[");
-    for (i, s) in entries.iter().enumerate() {
+    for (i, s) in encoded_entries.iter().enumerate() {
         if i > 0 {
             body.push(',');
         }
         let _ = serde_json::to_string(s).map(|encoded| body.push_str(&encoded));
     }
     body.push(']');
-    format!("var {array_name} = {body};\nfunction {wrapper_name}(i){{ return {array_name}[i]; }}\n")
+
+    let decoder_polyfill = "\nfunction __obf_b64_decode(s){if(typeof atob==='function')return atob(s);var c='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';s=String(s).replace(/=+$/,'');var o='';for(var bc=0,bs=0,b,i=0;(b=s.charAt(i++));){b=c.indexOf(b);if(~b){bs=bc%4?bs*64+b:b;if(bc++%4)o+=String.fromCharCode(255&(bs>>((-2*bc)&6)))}}return o}";
+
+    let body_with_decode = match encoding {
+        StringArrayEncoding::None => format!("return {array_name}[i];"),
+        StringArrayEncoding::Base64 => {
+            format!("var v={array_name}[i];return __obf_b64_decode(v);")
+        }
+        StringArrayEncoding::Rc4 => {
+            let key_lit = serde_json::to_string(rc4_key_b64).unwrap_or_else(|_| "\"\"".into());
+            format!(
+                "var key=__obf_b64_decode({key_lit});\
+                 var ct=__obf_b64_decode({array_name}[i]);\
+                 var s=[];for(var k=0;k<256;k++)s[k]=k;\
+                 var j=0,out='';\
+                 for(k=0;k<256;k++){{j=(j+s[k]+key.charCodeAt(k%key.length))&255;var t=s[k];s[k]=s[j];s[j]=t}}\
+                 var ii=0;j=0;\
+                 for(k=0;k<ct.length;k++){{ii=(ii+1)&255;j=(j+s[ii])&255;var t=s[ii];s[ii]=s[j];s[j]=t;out+=String.fromCharCode(ct.charCodeAt(k)^s[(s[ii]+s[j])&255])}}\
+                 return out;"
+            )
+        }
+    };
+
+    let polyfill =
+        if matches!(encoding, StringArrayEncoding::None) { "" } else { decoder_polyfill };
+    format!(
+        "var {array_name} = {body};{polyfill}\nfunction {wrapper_name}(i){{ {body_with_decode} }}\n"
+    )
+}
+
+/// Synchronous RC4 — output matches the JS-side implementation embedded in the prelude.
+fn rc4_encrypt(key: &[u8], data: &[u8]) -> Vec<u8> {
+    if key.is_empty() {
+        return data.to_vec();
+    }
+    let mut s: [u8; 256] = [0; 256];
+    for (k, slot) in s.iter_mut().enumerate() {
+        *slot = k as u8;
+    }
+    let mut j: u8 = 0;
+    for k in 0..256 {
+        j = j.wrapping_add(s[k]).wrapping_add(key[k % key.len()]);
+        s.swap(k, j as usize);
+    }
+    let mut i: u8 = 0;
+    j = 0;
+    let mut out = Vec::with_capacity(data.len());
+    for &byte in data {
+        i = i.wrapping_add(1);
+        j = j.wrapping_add(s[i as usize]);
+        s.swap(i as usize, j as usize);
+        let t = s[i as usize].wrapping_add(s[j as usize]);
+        out.push(byte ^ s[t as usize]);
+    }
+    out
 }
 
 struct Collector {
