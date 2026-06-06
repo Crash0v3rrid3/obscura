@@ -11,7 +11,7 @@ Status: `❌` not started · `🚧` in progress · `✅` implemented & parity-ve
 | 3 | Transform object keys | ✅⁴ | `transformObjectKeys` | `transforms/transform_object_keys.rs` | `converting-transformers/ObjectExpressionKeysTransformer.ts` |
 | 4 | Identifier renaming | ✅² | `identifierNamesGenerator`, `renameGlobals`, `identifiersDictionary`, `identifiersPrefix`, `identifierNamesCache`, `reservedNames` | `transforms/rename_identifiers.rs` | `rename-identifiers-transformers/ScopeIdentifiersTransformer.ts` |
 | 5 | Control flow flattening | ❌ | `controlFlowFlattening`, `controlFlowFlatteningThreshold` | `transforms/control_flow_flattening.rs` | `control-flow-transformers/ControlFlowTransformer.ts` |
-| 6 | Dead code injection | ❌ | `deadCodeInjection`, `deadCodeInjectionThreshold` | `transforms/dead_code_injection.rs` | `dead-code-injection-transformers/DeadCodeInjectionTransformer.ts` |
+| 6 | Dead code injection | ✅ | `deadCodeInjection`, `deadCodeInjectionThreshold` | `transforms/dead_code_injection.rs` | `dead-code-injection-transformers/DeadCodeInjectionTransformer.ts` |
 | 7 | String array (extraction) | ✅³ | `stringArray`, `reservedStrings` | `transforms/string_array.rs` | `string-array-transformers/StringArrayTransformer.ts` |
 | 8 | String array rotation | ✅ | `stringArrayRotate` | (within `transforms/string_array.rs`) | `string-array-transformers/StringArrayRotateFunctionTransformer.ts` |
 | 9 | String array shuffle | ✅ | `stringArrayShuffle` | (within `transforms/string_array.rs`) | (within rotate transformer) |

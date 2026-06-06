@@ -17,6 +17,7 @@ use oxc_ast::ast::Program;
 use crate::context::ObfuscationContext;
 use crate::error::Result;
 
+pub mod dead_code_injection;
 pub mod debug_protection;
 pub mod disable_console_output;
 pub mod domain_lock;
@@ -60,6 +61,10 @@ pub fn registry() -> Vec<Box<dyn TransformStage>> {
         // through string-array extraction with their final names) ===
         Box::new(rename_identifiers::RenameIdentifiersTransform),
         Box::new(rename_properties::RenamePropertiesTransform),
+        // === Dead code injection — runs after renaming so injected blocks reference
+        // the renamed identifiers (and to avoid the dead block bindings being renamed
+        // themselves) ===
+        Box::new(dead_code_injection::DeadCodeInjectionTransform),
         // === String array (extracts string literals into a top-level table) ===
         Box::new(string_array::StringArrayTransform),
         // === Helper injection (runs last; insertion order matters — last-inserted ends
