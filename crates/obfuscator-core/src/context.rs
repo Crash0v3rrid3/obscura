@@ -39,7 +39,18 @@ impl ObfuscationContext {
         let seed = derive_seed(options.seed, source);
         let rng = ChaCha20Rng::seed_from_u64(seed);
         let reserved_names: FxHashSet<String> = options.reserved_names.iter().cloned().collect();
-        Self { options, rng, identifier_cache: FxHashMap::default(), reserved_names }
+        // Seed the identifier cache from `identifierNamesCache` so a binding that was
+        // renamed in a previous build keeps the same new name in this build. The cache
+        // shape mirrors upstream's: `{"originalName": "obfuscatedName", ...}`.
+        let mut identifier_cache: FxHashMap<String, String> = FxHashMap::default();
+        if let Some(serde_json::Value::Object(map)) = &options.identifier_names_cache {
+            for (k, v) in map {
+                if let Some(s) = v.as_str() {
+                    identifier_cache.insert(k.clone(), s.to_string());
+                }
+            }
+        }
+        Self { options, rng, identifier_cache, reserved_names }
     }
 }
 

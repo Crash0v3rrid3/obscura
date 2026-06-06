@@ -125,7 +125,13 @@ fn build_plan(ctx: &mut ObfuscationContext, program: &Program<'_>) -> Result<Pla
             if plan.symbol_renames.contains_key(&idx) {
                 continue;
             }
-            let new_name = generator.next(&orig, &plan.symbol_renames);
+            // Consult identifierNamesCache first — if this original name was renamed in a
+            // previous build, reuse the same new name for cross-build consistency.
+            let new_name = if let Some(cached) = ctx.identifier_cache.get(&orig) {
+                cached.clone()
+            } else {
+                generator.next(&orig, &plan.symbol_renames)
+            };
             plan.cache_pairs.push((orig, new_name.clone()));
             plan.symbol_renames.insert(idx, new_name);
         }
