@@ -6,7 +6,7 @@ Status: `❌` not started · `🚧` in progress · `✅` implemented & parity-ve
 
 | # | Transform | Status | Options | Rust module | Upstream source |
 |---|---|---|---|---|---|
-| 1 | Numbers to expressions | ❌ | `numbersToExpressions` | `transforms/numbers_to_expressions.rs` | `converting-transformers/NumberToNumericalExpressionTransformer.ts` |
+| 1 | Numbers to expressions | ✅ | `numbersToExpressions` | `transforms/numbers_to_expressions.rs` | `converting-transformers/NumberToNumericalExpressionTransformer.ts` |
 | 2 | Split strings | ✅ | `splitStrings`, `splitStringsChunkLength` | `transforms/split_strings.rs` | `converting-transformers/SplitStringTransformer.ts` |
 | 3 | Transform object keys | ❌ | `transformObjectKeys` | `transforms/transform_object_keys.rs` | `converting-transformers/ObjectExpressionKeysTransformer.ts` |
 | 4 | Identifier renaming | ❌ | `identifierNamesGenerator`, `renameGlobals`, `renameProperties`, `renamePropertiesMode`, `identifiersDictionary`, `identifiersPrefix`, `identifierNamesCache`, `reservedNames`, `ignoreImports` | `transforms/rename_identifiers.rs` | `rename-identifiers-transformers/ScopeIdentifiersTransformer.ts` |
@@ -20,10 +20,15 @@ Status: `❌` not started · `🚧` in progress · `✅` implemented & parity-ve
 | 12 | String array calls transform | ❌ | `stringArrayCallsTransform`, `stringArrayCallsTransformThreshold` | `transforms/string_array_calls_transform.rs` | `string-array-transformers/StringArrayCallsTransformTransformer.ts` |
 | 13 | String array encoding | ❌ | `stringArrayEncoding` (none/base64/rc4) | `transforms/string_array_encoding.rs` | `string-array-transformers/StringArrayEncoding*.ts` |
 | 14 | String array wrappers | ❌ | `stringArrayWrappersCount`, `stringArrayWrappersType`, `stringArrayWrappersChainedCalls`, `stringArrayWrappersParametersMaxCount` | `transforms/string_array_wrappers.rs` | `string-array-transformers/StringArrayScopeCallsWrapperTransformer.ts` |
-| 15 | Self-defending | ❌ | `selfDefending` | `transforms/self_defending.rs` | `custom-code-helpers/self-defending/` |
-| 16 | Debug protection | ❌ | `debugProtection`, `debugProtectionInterval` | `transforms/debug_protection.rs` | `custom-code-helpers/debug-protection/` |
-| 17 | Disable console output | ❌ | `disableConsoleOutput` | `transforms/disable_console_output.rs` | `custom-code-helpers/console-output/` |
-| 18 | Domain lock | ❌ | `domainLock`, `domainLockRedirectUrl` | `transforms/domain_lock.rs` | `custom-code-helpers/domain-lock/` |
+| 15 | Self-defending | ✅¹ | `selfDefending` | `transforms/self_defending.rs` | `custom-code-helpers/self-defending/` |
+| 16 | Debug protection | ✅¹ | `debugProtection`, `debugProtectionInterval` | `transforms/debug_protection.rs` | `custom-code-helpers/debug-protection/` |
+| 17 | Disable console output | ✅¹ | `disableConsoleOutput` | `transforms/disable_console_output.rs` | `custom-code-helpers/console-output/` |
+| 18 | Domain lock | ✅¹ | `domainLock`, `domainLockRedirectUrl` | `transforms/domain_lock.rs` | `custom-code-helpers/domain-lock/` |
+
+¹ Helper-injection transforms ship a functional guard but the injected template
+itself is NOT yet re-obfuscated. Once identifier renaming and string-array
+extraction land, the template-injection pipeline must run those passes over each
+helper for visual parity with upstream. The behavior is identical today.
 | 19 | Unicode escape sequence | ❌ | `unicodeEscapeSequence` | `transforms/unicode_escape.rs` | `finalizing-transformers/EscapeSequenceTransformer.ts` |
 | 20 | Source map | ❌ | `sourceMap`, `sourceMapBaseUrl`, `sourceMapFileName`, `sourceMapMode`, `sourceMapSourcesMode` | (cross-cutting, in `pipeline.rs`) | `source-map/` |
 | 21 | Identifier names cache | ❌ | `identifierNamesCache` | (within rename_identifiers) | `options/normalizer-rules/IdentifierNamesCacheRule.ts` |

@@ -17,8 +17,13 @@ use oxc_ast::ast::Program;
 use crate::context::ObfuscationContext;
 use crate::error::Result;
 
+pub mod debug_protection;
+pub mod disable_console_output;
+pub mod domain_lock;
 pub mod numbers_to_expressions;
+pub mod self_defending;
 pub mod split_strings;
+pub mod template;
 
 /// A single pass over the AST.
 pub trait TransformStage: Send + Sync {
@@ -39,11 +44,18 @@ pub trait TransformStage: Send + Sync {
 /// Currently empty — Phase 2 will populate this. Phase 0 ships an identity pipeline so the
 /// scaffold compiles and the parity harness can establish a baseline.
 pub fn registry() -> Vec<Box<dyn TransformStage>> {
-    // Order mirrors upstream's `NodeTransformersRunner`: converting transforms run before
-    // identifier renaming and string-array extraction. numbers_to_expressions creates
-    // numeric expressions that downstream passes don't disturb.
+    // Order mirrors upstream's `NodeTransformersRunner`. Converting passes run before
+    // renaming and string-array extraction; helper-injection passes run last so the
+    // helpers wrap the already-obfuscated user code.
     vec![
+        // === Converting passes ===
         Box::new(numbers_to_expressions::NumbersToExpressionsTransform),
         Box::new(split_strings::SplitStringsTransform),
+        // === Helper injection (runs last; insertion order matters — last-inserted ends
+        // up first in the output, so debug-protection wraps everything else) ===
+        Box::new(disable_console_output::DisableConsoleOutputTransform),
+        Box::new(self_defending::SelfDefendingTransform),
+        Box::new(domain_lock::DomainLockTransform),
+        Box::new(debug_protection::DebugProtectionTransform),
     ]
 }
