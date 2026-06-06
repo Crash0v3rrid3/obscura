@@ -17,6 +17,7 @@ use oxc_ast::ast::Program;
 use crate::context::ObfuscationContext;
 use crate::error::Result;
 
+pub mod numbers_to_expressions;
 pub mod split_strings;
 
 /// A single pass over the AST.
@@ -38,5 +39,11 @@ pub trait TransformStage: Send + Sync {
 /// Currently empty — Phase 2 will populate this. Phase 0 ships an identity pipeline so the
 /// scaffold compiles and the parity harness can establish a baseline.
 pub fn registry() -> Vec<Box<dyn TransformStage>> {
-    vec![Box::new(split_strings::SplitStringsTransform)]
+    // Order mirrors upstream's `NodeTransformersRunner`: converting transforms run before
+    // identifier renaming and string-array extraction. numbers_to_expressions creates
+    // numeric expressions that downstream passes don't disturb.
+    vec![
+        Box::new(numbers_to_expressions::NumbersToExpressionsTransform),
+        Box::new(split_strings::SplitStringsTransform),
+    ]
 }

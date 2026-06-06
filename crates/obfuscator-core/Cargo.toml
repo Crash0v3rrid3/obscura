@@ -63,6 +63,11 @@ struct_excessive_bools = "allow"
 cast_sign_loss = "allow"
 cast_possible_truncation = "allow"
 cast_possible_wrap = "allow"
+# Numeric literal values flow through f64 (the IEEE 754 representation JavaScript uses).
+# Precision loss above 2^53 is inherent to the JS number model and is acceptable.
+cast_precision_loss = "allow"
+# AstBuilder is small/copy but generated code passes it by reference at trait-call sites.
+trivially_copy_pass_by_ref = "allow"
 # Tests/benches build the options struct field-by-field for readability.
 field_reassign_with_default = "allow"
 # Threshold comparisons in option validation use exact equality intentionally.
