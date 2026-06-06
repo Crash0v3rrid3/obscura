@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>rust-javascript-obfuscator — wasm demo</title>
+    <style>
+      :root {
+        --fg: #1c1c1c;
+        --bg: #fafafa;
+        --accent: #2a4fff;
+        --border: #d0d0d0;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        max-width: 960px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        color: var(--fg);
+        background: var(--bg);
+      }
+      h1 { margin-bottom: 0.25rem; }
+      p.lede { color: #555; margin-top: 0; }
+      label { display: block; font-weight: 600; margin: 1rem 0 0.25rem; }
+      textarea, pre {
+        width: 100%;
+        box-sizing: border-box;
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: 13px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 0.75rem;
+        background: white;
+      }
+      textarea { min-height: 160px; }
+      pre { min-height: 160px; white-space: pre-wrap; word-break: break-all; }
+      button {
+        background: var(--accent);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 0.6rem 1.2rem;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 0.75rem;
+      }
+      button:disabled { opacity: 0.5; cursor: not-allowed; }
+      .status { color: #777; font-size: 12px; margin-top: 0.5rem; }
+      .error { color: #b00020; }
+    </style>
+  </head>
+  <body>
+    <h1>rust-javascript-obfuscator</h1>
+    <p class="lede">WebAssembly build — runs entirely in your browser.</p>
+
+    <label for="source">JavaScript source</label>
+    <textarea id="source" spellcheck="false">function greet(name) {
+  console.log("hello, " + name);
+}
+greet("world");</textarea>
+
+    <label for="options">Options (JSON, optional)</label>
+    <textarea id="options" spellcheck="false" style="min-height: 80px;">{
+  "compact": true,
+  "renameGlobals": false
+}</textarea>
+
+    <button id="run" disabled>Obfuscate</button>
+    <div id="status" class="status">loading wasm…</div>
+
+    <label for="output">Output</label>
+    <pre id="output"></pre>
+
+    <script type="module" src="./index.js"></script>
+  </body>
+</html>
