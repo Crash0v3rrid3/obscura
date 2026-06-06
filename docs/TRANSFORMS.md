@@ -43,7 +43,7 @@ obfuscation; the remaining sub-transforms layer additional defenses on top.
 `stringArrayThreshold` gating is currently uniform-on; per-string sampling
 arrives with the rotation transform that shares the RNG.
 | 19 | Unicode escape sequence | ❌ | `unicodeEscapeSequence` | `transforms/unicode_escape.rs` | `finalizing-transformers/EscapeSequenceTransformer.ts` |
-| 20 | Source map | ❌ | `sourceMap`, `sourceMapBaseUrl`, `sourceMapFileName`, `sourceMapMode`, `sourceMapSourcesMode` | (cross-cutting, in `pipeline.rs`) | `source-map/` |
+| 20 | Source map | ✅ | `sourceMap`, `sourceMapFileName`, `sourceMapMode` (inline / separate) | (cross-cutting, in `pipeline.rs`) | `source-map/` |
 | 21 | Identifier names cache | ❌ | `identifierNamesCache` | (within rename_identifiers) | `options/normalizer-rules/IdentifierNamesCacheRule.ts` |
 
 ## Ordering

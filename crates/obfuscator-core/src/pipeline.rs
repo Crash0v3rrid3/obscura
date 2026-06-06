@@ -52,18 +52,45 @@ pub fn obfuscate(source: &str, options: ObfuscatorOptions) -> Result<Obfuscation
         stage.apply(&allocator, &mut program, &mut ctx)?;
     }
 
+    let want_source_map = ctx.options.source_map;
     let codegen_opts = CodegenOptions {
         minify: ctx.options.compact,
         // Upstream's escodegen prefers single quotes; match it for closer parity.
         single_quote: true,
         comments: oxc_codegen::CommentOptions::disabled(),
+        source_map_path: if want_source_map {
+            Some(std::path::PathBuf::from(if ctx.options.source_map_file_name.is_empty() {
+                "obfuscated.js"
+            } else {
+                &ctx.options.source_map_file_name
+            }))
+        } else {
+            None
+        },
         ..CodegenOptions::default()
     };
     let codegen_result = Codegen::new().with_options(codegen_opts).build(&program);
 
+    let mut code = codegen_result.code;
+    let source_map: Option<String> = if want_source_map {
+        codegen_result.map.as_ref().map(oxc_sourcemap::OwnedSourceMap::to_json_string)
+    } else {
+        None
+    };
+
+    // Inline mode: append a //# sourceMappingURL=data:... comment to the code.
+    if want_source_map && ctx.options.source_map_mode == crate::options::SourceMapMode::Inline {
+        if let Some(map_json) = &source_map {
+            use base64::Engine as _;
+            let b64 = base64::engine::general_purpose::STANDARD.encode(map_json.as_bytes());
+            use std::fmt::Write as _;
+            let _ = write!(code, "\n//# sourceMappingURL=data:application/json;base64,{b64}\n");
+        }
+    }
+
     Ok(ObfuscationOutput {
-        code: codegen_result.code,
-        source_map: None, // populated by the source-map transform in Phase 2
+        code,
+        source_map,
         identifier_names_cache: serde_json::to_value(&ctx.identifier_cache)?,
     })
 }
