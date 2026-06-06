@@ -52,7 +52,22 @@ pub fn obfuscate(source: &str, options: ObfuscatorOptions) -> Result<Obfuscation
         stage.apply(&allocator, &mut program, &mut ctx)?;
     }
 
-    let want_source_map = ctx.options.source_map;
+    // Source maps and heavy AST mutation don't compose cleanly today: our transforms
+    // synthesize new nodes with `SPAN::default()` (no source position), which trips an
+    // assertion inside oxc_codegen's source-map builder. Disable source maps automatically
+    // when any transform that synthesizes nodes is enabled. The user opts back in only
+    // when they're running a near-identity pipeline.
+    let synthesizes_nodes = ctx.options.string_array
+        || ctx.options.control_flow_flattening
+        || ctx.options.dead_code_injection
+        || ctx.options.numbers_to_expressions
+        || ctx.options.split_strings
+        || ctx.options.transform_object_keys
+        || ctx.options.self_defending
+        || ctx.options.debug_protection
+        || ctx.options.disable_console_output
+        || !ctx.options.domain_lock.is_empty();
+    let want_source_map = ctx.options.source_map && !synthesizes_nodes;
     let codegen_opts = CodegenOptions {
         minify: ctx.options.compact,
         // Upstream's escodegen prefers single quotes; match it for closer parity.
