@@ -5,7 +5,7 @@ A Rust port of [javascript-obfuscator](https://github.com/javascript-obfuscator/
 Built on the [oxc](https://oxc.rs/) JavaScript toolchain. Ships as:
 
 - A Rust library crate (`obscura-core`)
-- A CLI binary (`obscura`) — drop-in replacement for upstream's CLI
+- A CLI binary (`obscura`, published as `obscura-cli` on crates.io) — drop-in replacement for upstream's CLI
 - A Node.js native addon (`obscura-napi`) via [napi-rs](https://napi.rs/) — drop-in replacement for the npm package
 - A WebAssembly build (`obscura-wasm`)
 
@@ -18,7 +18,9 @@ In development. See [`docs/AGENT_ONBOARDING.md`](docs/AGENT_ONBOARDING.md) if yo
 Install the CLI:
 
 ```bash
-cargo install --path crates/obscura
+cargo install obscura-cli
+# or from a local checkout:
+cargo install --path crates/obscura-cli
 ```
 
 ### Single file

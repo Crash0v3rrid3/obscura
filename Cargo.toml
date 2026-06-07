@@ -13,7 +13,7 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.96"
 license = "MIT"
-repository = "https://github.com/jain240298/obscura"
+repository = "https://github.com/Crash0v3rrid3/obscura"
 authors = ["obscura contributors"]
 
 [workspace.dependencies]
@@ -31,7 +31,7 @@ oxc_syntax       = "0.134"
 oxc_sourcemap    = "7"
 
 # Internal
-obscura-core  = { path = "crates/obscura-core" }
+obscura-core  = { path = "crates/obscura-core", version = "0.1.0" }
 
 # Common
 serde            = { version = "1", features = ["derive"] }

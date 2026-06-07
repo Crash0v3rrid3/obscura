@@ -1,12 +1,15 @@
 [package]
 name = "obscura-cli"
-description = "CLI for obscura. Drop-in replacement for upstream's CLI flags."
+description = "CLI for obscura — a Rust port of javascript-obfuscator. Drop-in replacement for upstream's CLI flags."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
+readme = "../../README.md"
+keywords = ["obfuscator", "javascript", "cli", "minify", "security"]
+categories = ["command-line-utilities", "development-tools"]
 
 [[bin]]
 name = "obscura"

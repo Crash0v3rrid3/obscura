@@ -7,6 +7,9 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
+readme = "../../README.md"
+keywords = ["obfuscator", "javascript", "ast", "minify", "security"]
+categories = ["development-tools", "compilers"]
 
 [lib]
 name = "obscura_core"
