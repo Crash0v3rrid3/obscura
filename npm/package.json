@@ -1,5 +1,5 @@
 {
-  "name": "obscura-js",
+  "name": "obscura-rs",
   "version": "0.1.0",
   "description": "Rust-powered drop-in replacement for javascript-obfuscator. Same JS API, 10–100× faster.",
   "keywords": [

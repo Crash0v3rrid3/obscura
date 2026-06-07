@@ -1,4 +1,4 @@
-# obscura-js
+# obscura-rs
 
 A Rust-powered drop-in replacement for the [`javascript-obfuscator`](https://github.com/javascript-obfuscator/javascript-obfuscator) npm package. Same JS API, 10–100× faster.
 
@@ -7,13 +7,13 @@ Prebuilt binaries ship for **macOS** (x64, arm64) and **Linux glibc** (x64, arm6
 ## Install
 
 ```bash
-npm install obscura-js
+npm install obscura-rs
 ```
 
 ## Usage
 
 ```js
-const JavaScriptObfuscator = require('obscura-js');
+const JavaScriptObfuscator = require('obscura-rs');
 
 const result = JavaScriptObfuscator.obfuscate(
   `function hello(name) { console.log('Hello, ' + name); }`,
