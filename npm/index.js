@@ -25,12 +25,36 @@ function tryRequire(p) {
   }
 }
 
+function platformTriple() {
+  const archMap = { x64: 'x86_64', arm64: 'aarch64' };
+  const sysMap = {
+    darwin: 'apple-darwin',
+    linux: 'unknown-linux-gnu',
+    win32: 'pc-windows-msvc',
+  };
+  const a = archMap[arch];
+  const s = sysMap[platform];
+  if (!a || !s) return null;
+  return `${a}-${s}`;
+}
+
 function loadNative() {
-  // 1. Look for a triple-named prebuilt next to this file: obfuscator.<triple>.node
   const here = __dirname;
+
+  // 1. Preferred: the prebuilt matching this host's triple.
+  const triple = platformTriple();
+  if (triple) {
+    const target = path.join(here, `obscura.${triple}.node`);
+    if (fs.existsSync(target)) {
+      const mod = tryRequire(target);
+      if (mod) return mod;
+    }
+  }
+
+  // 2. Any other triple-named prebuilt next to this file (best-effort fallback).
   const localCandidates = fs
     .readdirSync(here)
-    .filter((f) => f.startsWith('obfuscator.') && f.endsWith('.node'))
+    .filter((f) => f.startsWith('obscura.') && f.endsWith('.node') && f !== 'obscura.node')
     .map((f) => path.join(here, f));
 
   for (const candidate of localCandidates) {

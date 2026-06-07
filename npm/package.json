@@ -1,40 +1,35 @@
 {
-  "name": "obscura",
+  "name": "obscura-js",
   "version": "0.1.0",
-  "description": "Rust-powered drop-in replacement for javascript-obfuscator.",
+  "description": "Rust-powered drop-in replacement for javascript-obfuscator. Same JS API, 10–100× faster.",
+  "keywords": [
+    "obfuscator",
+    "javascript-obfuscator",
+    "obfuscate",
+    "minify",
+    "rust",
+    "napi",
+    "native"
+  ],
   "main": "index.js",
   "types": "index.d.ts",
   "license": "MIT",
+  "homepage": "https://github.com/Crash0v3rrid3/obscura",
   "repository": {
     "type": "git",
-    "url": "https://github.com/javascript-obfuscator/obscura"
+    "url": "git+https://github.com/Crash0v3rrid3/obscura.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Crash0v3rrid3/obscura/issues"
   },
   "files": [
     "index.js",
     "index.d.ts",
     "README.md",
-    "*.node"
+    "obscura.*.node"
   ],
-  "napi": {
-    "name": "obscura",
-    "triples": {
-      "defaults": true,
-      "additional": [
-        "x86_64-unknown-linux-musl",
-        "aarch64-unknown-linux-gnu",
-        "aarch64-apple-darwin",
-        "aarch64-unknown-linux-musl",
-        "x86_64-pc-windows-msvc"
-      ]
-    }
-  },
   "scripts": {
-    "build": "napi build --platform --release --cargo-cwd ../crates/obscura-napi",
-    "build:debug": "napi build --platform --cargo-cwd ../crates/obscura-napi",
     "test": "node test/smoke.test.js"
-  },
-  "devDependencies": {
-    "@napi-rs/cli": "^2.18.0"
   },
   "engines": {
     "node": ">= 14"
