@@ -1,8 +1,10 @@
 # obscura
 
-A Rust port of [javascript-obfuscator](https://github.com/javascript-obfuscator/javascript-obfuscator), targeting **100% feature parity** and **10–100× speedup**.
+A Rust port of [javascript-obfuscator](https://github.com/javascript-obfuscator/javascript-obfuscator), built on the [oxc](https://oxc.rs/) JavaScript toolchain.
 
-Built on the [oxc](https://oxc.rs/) JavaScript toolchain. Ships as:
+It aims for **behavioral parity** with upstream (obfuscated output is functionally equivalent, verified by a 321-test conformance suite) and a large speedup on typical inputs. Parity is behavioral, not byte-equal: a different RNG (ChaCha20 vs JS `Math.random`) and a different code generator (oxc vs escodegen) make byte-identical output unachievable by design. Most transforms are shipped; a few are still partial or unimplemented. See [`docs/TRANSFORMS.md`](docs/TRANSFORMS.md) for the authoritative per-transform status and [`docs/BENCHMARK.md`](docs/BENCHMARK.md) for the performance numbers and the upstream baseline they were measured against.
+
+Ships as:
 
 - A Rust library crate (`obscura-core`)
 - A CLI binary (`obscura`, published as `obscura-cli` on crates.io) — drop-in replacement for upstream's CLI
@@ -52,6 +54,10 @@ JSON config is loaded with `--config <path>`; any flags you pass on the command
 line override values from the config file. Boolean flags accept both `--foo`
 and `--no-foo`; multi-value flags (`--domain-lock`, `--reserved-names`,
 `--string-array-encoding`, …) accept space- or comma-separated values.
+
+Note: some upstream options are parsed for CLI compatibility but not yet
+fully specialized — see the “Parsed but ignored” table in
+[`docs/TRANSFORMS.md`](docs/TRANSFORMS.md) for the current list.
 
 ```bash
 obscura input.js \
